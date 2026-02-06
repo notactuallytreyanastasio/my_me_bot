@@ -1,0 +1,26 @@
+[
+  {
+    "hash": "b8fce841b9ac8c2855592e4667e2cfe256f7e7b4",
+    "short_hash": "b8fce84",
+    "author": "--replace-all",
+    "date": "2026-02-05T22:00:06-05:00",
+    "message": "Merge feature/quality-infra: Phase 0 complete\n\nSwift package scaffold, PocketMonsterCore library with pure functions,\n45 unit tests, SwiftLint strict mode, SwiftFormat, pre-commit hooks,\ndecision graph flow rule, and THE_STORY_SO_FAR.md narrative log.",
+    "files_changed": 0
+  },
+  {
+    "hash": "5c2709fe77b41487015672b82a001c1570be1ad0",
+    "short_hash": "5c2709f",
+    "author": "--replace-all",
+    "date": "2026-02-05T21:53:50-05:00",
+    "message": "docs: add project plan for local LLM on iPhone 17 Pro\n\nInitial brainstorm document outlining the project vision:\nlocal LLM inference, LoRA fine-tuning, TTS, and scheduling.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
+    "hash": "8afbe3d7a3c0daeb34fbf60aeae41b7ca6055643",
+    "short_hash": "8afbe3d",
+    "author": "--replace-all",
+    "date": "2026-02-05T21:51:58-05:00",
+    "message": "docs: codify node flow rule in CLAUDE.md\n\nAdd the strict directional flow rule for the decision graph:\ngoal -> options -> decisions -> actions -> outcomes\n\nUpdate behavioral triggers table and connection rules to reflect\nthe correct ordering.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 1
+  }
+]
