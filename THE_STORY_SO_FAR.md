@@ -139,6 +139,33 @@ The composition tests caught a real bug: `splitDataset` crashed on empty input. 
 
 **92 tests across 26 suites** — all passing. The functional core is now thoroughly verified both in isolation and in composition.
 
+### AT Protocol Integration
+
+The final piece of Phase 3: a real Bluesky client backed by pure request builders and response parsers.
+
+**Pure functions (functional core):**
+- `buildCreateSessionRequest` / `buildCreatePostRequest` / `buildFetchPostsRequest` — construct URLRequests from value types
+- `parseSessionResponse` / `parseCreatePostResponse` / `parseFetchPostsResponse` — parse AT Protocol JSON into domain types
+- `adapterPath(for:in:)` — builds LoRA adapter file paths
+
+**Types:**
+- `ATProtoCredentials` — identifier + app password
+- `ATProtoSession` — DID, handle, JWT tokens
+- `ATProtoError` — typed errors for auth, requests, responses
+
+**Imperative shell:**
+- `ATProtoBlueskyClient` — real `BlueskyClient` implementation using URLSession. Delegates all request construction and response parsing to pure functions. Has a static `login()` factory that authenticates and returns a configured client.
+
+**122 tests across 36 suites** — 30 new tests for AT Protocol request builders, response parsers, adapter paths, and error types.
+
+### Phase 3: Complete
+
+All Phase 3 goals met:
+- LoRA adapter loading (via LlamaCppEngine.loadLoRAAdapter)
+- Post generation pipeline (strip thinking → clean → truncate → validate → AT record → auto-post)
+- Real AT Protocol client (login, fetch posts, create posts)
+- Thorough testing including composition tests
+
 ### What's Next
 
-Complete Phase 3 remaining work (real AT Protocol client, adapter loading integration), merge to main, then Phase 4: scheduling via Shortcuts + App Intents.
+Merge Phase 3 to main, then Phase 4: scheduling via Shortcuts + App Intents.

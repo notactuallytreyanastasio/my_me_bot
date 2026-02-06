@@ -560,6 +560,50 @@
       "created_at": "2026-02-05T22:34:04.237007-05:00",
       "updated_at": "2026-02-05T22:34:04.237007-05:00",
       "metadata_json": "{\"branch\":\"feature/device-integration\",\"confidence\":95}"
+    },
+    {
+      "id": 56,
+      "change_id": "8b388e0d-e96b-4bf1-83c6-960d8d6c8df9",
+      "node_type": "action",
+      "title": "Add 12 composition tests, fix splitDataset empty crash",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:38:13.275858-05:00",
+      "updated_at": "2026-02-05T22:38:13.275858-05:00",
+      "metadata_json": "{\"branch\":\"feature/device-integration\",\"commit\":\"1824e72\",\"confidence\":95}"
+    },
+    {
+      "id": 57,
+      "change_id": "97d12d3a-4def-4ce9-a30d-aac2e756ed52",
+      "node_type": "outcome",
+      "title": "92 tests in 26 suites. Composition tests caught splitDataset crash on empty input. Full functional core verified.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:38:14.416893-05:00",
+      "updated_at": "2026-02-05T22:38:14.416893-05:00",
+      "metadata_json": "{\"branch\":\"feature/device-integration\",\"confidence\":95}"
+    },
+    {
+      "id": 58,
+      "change_id": "20e283d7-1c27-4c6c-8f92-feec56744691",
+      "node_type": "action",
+      "title": "Build AT Protocol request/response builders and real BlueskyClient",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:39:55.818142-05:00",
+      "updated_at": "2026-02-05T22:39:55.818142-05:00",
+      "metadata_json": "{\"branch\":\"feature/device-integration\",\"confidence\":90}"
+    },
+    {
+      "id": 59,
+      "change_id": "a5ec13f9-176a-42c8-8976-bb1c9bd79334",
+      "node_type": "outcome",
+      "title": "AT Protocol layer complete. Pure request builders + response parsers. Real BlueskyClient with login, fetchPosts, createPost. 122 tests in 36 suites.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:43:41.601462-05:00",
+      "updated_at": "2026-02-05T22:43:41.601462-05:00",
+      "metadata_json": "{\"branch\":\"feature/device-integration\",\"commit\":\"c8c1320\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1123,6 +1167,50 @@
       "weight": 1.0,
       "rationale": "Phase 3 verification",
       "created_at": "2026-02-05T22:34:04.242268-05:00"
+    },
+    {
+      "id": 81,
+      "from_node_id": 55,
+      "to_node_id": 56,
+      "from_change_id": "7944d877-1125-4ec9-a281-7d0050d42f5c",
+      "to_change_id": "8b388e0d-e96b-4bf1-83c6-960d8d6c8df9",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Composition testing follows Phase 3",
+      "created_at": "2026-02-05T22:38:17.506199-05:00"
+    },
+    {
+      "id": 82,
+      "from_node_id": 56,
+      "to_node_id": 57,
+      "from_change_id": "8b388e0d-e96b-4bf1-83c6-960d8d6c8df9",
+      "to_change_id": "97d12d3a-4def-4ce9-a30d-aac2e756ed52",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Test results",
+      "created_at": "2026-02-05T22:38:17.515695-05:00"
+    },
+    {
+      "id": 83,
+      "from_node_id": 57,
+      "to_node_id": 58,
+      "from_change_id": "97d12d3a-4def-4ce9-a30d-aac2e756ed52",
+      "to_change_id": "20e283d7-1c27-4c6c-8f92-feec56744691",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Continue Phase 3: AT Protocol integration",
+      "created_at": "2026-02-05T22:39:58.342514-05:00"
+    },
+    {
+      "id": 84,
+      "from_node_id": 58,
+      "to_node_id": 59,
+      "from_change_id": "20e283d7-1c27-4c6c-8f92-feec56744691",
+      "to_change_id": "a5ec13f9-176a-42c8-8976-bb1c9bd79334",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "AT Protocol implementation complete",
+      "created_at": "2026-02-05T22:43:41.608001-05:00"
     }
   ]
 }
