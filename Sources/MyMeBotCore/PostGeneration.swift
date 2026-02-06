@@ -123,3 +123,119 @@ public func shouldAutoPost(
 
     return true
 }
+
+// MARK: - Qwen3 Output Cleaning
+
+/// Strips Qwen3's thinking tags from generated output.
+/// Qwen3 wraps internal reasoning in <think>...</think> tags
+/// that must be removed before displaying or posting.
+public func stripThinkingTags(_ text: String) -> String {
+    let pattern = "<think>[\\s\\S]*?</think>"
+    guard let regex = try? NSRegularExpression(
+        pattern: pattern
+    ) else {
+        return text
+    }
+    let range = NSRange(text.startIndex..., in: text)
+    let cleaned = regex.stringByReplacingMatches(
+        in: text, range: range, withTemplate: ""
+    )
+    return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+// MARK: - Generation Request (Pure Functions)
+
+/// A fully-formed generation request ready for the LLM engine.
+public struct GenerationRequest: Equatable, Sendable {
+    public let prompt: String
+    public let config: InferenceConfig
+
+    public init(prompt: String, config: InferenceConfig) {
+        self.prompt = prompt
+        self.config = config
+    }
+}
+
+/// Builds a generation request from user context and settings.
+public func buildGenerationRequest(
+    config: InferenceConfig,
+    userProfile: UserProfile,
+    recentPosts: [String],
+    topic: String?
+) -> GenerationRequest {
+    let userContext = "\(userProfile.displayName) (@\(userProfile.handle))"
+        + " — \(userProfile.bio)"
+    let prompt = formatBlueskyPrompt(
+        userContext: userContext,
+        recentPosts: recentPosts,
+        topic: topic
+    )
+    return GenerationRequest(prompt: prompt, config: config)
+}
+
+// MARK: - AT Protocol Record (Pure Functions)
+
+/// An AT Protocol post record ready for the Bluesky API.
+public struct ATProtoRecord: Equatable, Sendable {
+    public let text: String
+    public let createdAt: String
+    public let type: String
+
+    public init(text: String, createdAt: String) {
+        self.text = text
+        self.createdAt = createdAt
+        self.type = "app.bsky.feed.post"
+    }
+}
+
+/// Builds an AT Protocol post record from text and timestamp.
+public func buildPostRecord(
+    text: String,
+    createdAt: Date
+) -> ATProtoRecord {
+    let formatter = ISO8601DateFormatter()
+    formatter.formatOptions = [.withInternetDateTime]
+    let dateString = formatter.string(from: createdAt)
+    return ATProtoRecord(text: text, createdAt: dateString)
+}
+
+// MARK: - End-to-End Generation Result
+
+/// Result of the full generation pipeline.
+public struct GenerationResult: Equatable, Sendable {
+    public let post: ProcessedPost
+    public let record: ATProtoRecord
+    public let shouldPost: Bool
+
+    public init(
+        post: ProcessedPost,
+        record: ATProtoRecord,
+        shouldPost: Bool
+    ) {
+        self.post = post
+        self.record = record
+        self.shouldPost = shouldPost
+    }
+}
+
+/// Processes raw LLM output through the full pipeline.
+/// Strips thinking tags, cleans, truncates, validates,
+/// builds AT Protocol record, and determines auto-post.
+public func processLLMOutput(
+    raw: String,
+    settings: PostSettings
+) -> GenerationResult {
+    let stripped = stripThinkingTags(raw)
+    let post = processGeneratedPost(stripped)
+    let record = buildPostRecord(
+        text: post.text,
+        createdAt: post.generatedAt
+    )
+    let autoPost = shouldAutoPost(post, settings: settings)
+
+    return GenerationResult(
+        post: post,
+        record: record,
+        shouldPost: autoPost
+    )
+}

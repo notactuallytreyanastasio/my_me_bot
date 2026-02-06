@@ -149,6 +149,9 @@ public func splitDataset(
     _ pairs: [TrainingPair],
     evalRatio: Float = 0.1
 ) -> (train: [TrainingPair], eval: [TrainingPair]) {
+    guard !pairs.isEmpty else {
+        return (train: [], eval: [])
+    }
     let evalCount = max(1, Int(Float(pairs.count) * evalRatio))
     let trainCount = pairs.count - evalCount
 

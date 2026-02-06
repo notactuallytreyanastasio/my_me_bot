@@ -205,6 +205,57 @@ public struct PostRef: Equatable, Sendable {
     }
 }
 
+// MARK: - AT Protocol Session Types
+
+/// Credentials for authenticating with a Bluesky PDS.
+public struct ATProtoCredentials: Equatable, Sendable {
+    public let identifier: String
+    public let password: String
+
+    public init(identifier: String, password: String) {
+        self.identifier = identifier
+        self.password = password
+    }
+}
+
+/// An authenticated AT Protocol session.
+public struct ATProtoSession: Equatable, Sendable {
+    public let did: String
+    public let handle: String
+    public let accessJwt: String
+    public let refreshJwt: String
+
+    public init(
+        did: String,
+        handle: String,
+        accessJwt: String,
+        refreshJwt: String
+    ) {
+        self.did = did
+        self.handle = handle
+        self.accessJwt = accessJwt
+        self.refreshJwt = refreshJwt
+    }
+}
+
+/// Errors from AT Protocol operations.
+public enum ATProtoError: Error, Equatable, Sendable {
+    case authenticationFailed(String)
+    case requestFailed(statusCode: Int)
+    case invalidResponse
+    case networkError(String)
+}
+
+// MARK: - LoRA Adapter Path
+
+/// Builds the file path for a user's LoRA adapter.
+public func adapterPath(
+    for userID: String,
+    in directory: URL
+) -> URL {
+    directory.appendingPathComponent("\(userID)-adapter.gguf")
+}
+
 // MARK: - Training Pipeline Result
 
 /// Result of the full data preparation pipeline.
