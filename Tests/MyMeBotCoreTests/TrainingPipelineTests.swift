@@ -164,8 +164,8 @@ struct TrainingPipelineTests {
         #expect(stats.afterCleaning == 1)
     }
 
-    @Test("Pipeline uses varied prompts")
-    func usesVariedPrompts() {
+    @Test("Pipeline uses consistent prompt")
+    func usesConsistentPrompt() {
         let posts = (0 ..< 20).map { idx in
             RawPost(
                 text: "Post number \(idx) with sufficient length",
@@ -175,7 +175,8 @@ struct TrainingPipelineTests {
         let result = prepareTrainingData(rawPosts: posts)
         let allPairs = result.train + result.eval
         let uniquePrompts = Set(allPairs.map(\.prompt))
-        #expect(uniquePrompts.count > 1)
+        #expect(uniquePrompts.count == 1)
+        #expect(allPairs[0].prompt.contains("authentic voice"))
     }
 }
 
@@ -217,7 +218,8 @@ struct PromptSelectionTests {
         let count = trainingPrompts.count
         #expect(selectTrainingPrompt(index: count) == trainingPrompts[0])
         #expect(
-            selectTrainingPrompt(index: count + 1) == trainingPrompts[1]
+            selectTrainingPrompt(index: count + 1)
+                == trainingPrompts[1 % count]
         )
     }
 
@@ -296,8 +298,8 @@ struct DataPipelineCompositionTests {
         #expect(decoded.messages[1].content.contains("\n"))
     }
 
-    @Test("Prompt variety in JSONL output")
-    func promptVarietyInJSONL() throws {
+    @Test("Consistent prompt in JSONL output")
+    func consistentPromptInJSONL() throws {
         let posts = (0 ..< 20).map { idx in
             RawPost(
                 text: "Post number \(idx) with enough content here",
@@ -315,7 +317,8 @@ struct DataPipelineCompositionTests {
             return example.messages[0].content
         }
         let unique = Set(prompts)
-        #expect(unique.count > 1)
+        #expect(unique.count == 1)
+        #expect(prompts[0].contains("authentic voice"))
     }
 }
 

@@ -1,0 +1,25 @@
+name: MyMeBot
+options:
+  bundleIdPrefix: com.mymebot
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+packages:
+  MyMeBot:
+    path: .
+targets:
+  MyMeBotApp:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: MyMeBot
+        product: MyMeBotCore
+    settings:
+      base:
+        INFOPLIST_FILE: App/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.mymebot.app
