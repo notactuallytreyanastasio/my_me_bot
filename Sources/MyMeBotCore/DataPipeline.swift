@@ -81,16 +81,12 @@ public func cleanPost(_ post: RawPost) -> CleanedPost? {
 /// Prompt variety helps the model generalize to new contexts
 /// rather than overfitting to a single instruction format.
 public let trainingPrompts: [String] = [
-    "Write a tweet in your authentic voice.",
-    "Share your thoughts.",
-    "What's on your mind?",
-    "Post something.",
-    "Write a short social media post.",
-    "Share an observation.",
-    "Say something interesting.",
-    "Write a post in your usual style.",
-    "Express yourself.",
-    "What would you post right now?"
+    "Write a tweet in your authentic voice. "
+        + "Skew towards personable and caring/empathetic "
+        + "but also a little chaotic. Observations are good "
+        + "for random posts, but storytelling in 300 characters "
+        + "is welcome too. Humor is encouraged, and you have "
+        + "lived a funny strange life."
 ]
 
 /// Selects a training prompt deterministically based on an index.
