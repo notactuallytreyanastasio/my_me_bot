@@ -65,6 +65,22 @@ The test suite covers every pure function. Prompt formatting tests verify user c
 
 **Why a separate PocketMonsterCore library?** Two reasons: (1) it enforces the pure function discipline — if you try to import UIKit, the build fails; (2) it enables testing without a simulator, which means tests run in milliseconds, not minutes.
 
+### Phase 1: Model Setup + Base Inference (In Progress)
+
+Working on `feature/model-setup`:
+
+1. **llama.cpp integration** — Added mattt/llama.swift SPM dependency with C++/Swift interop enabled. The `PocketMonsterInference` target wraps llama.cpp and depends on `PocketMonsterCore` for the `LLMEngine` protocol and config types.
+
+2. **LlamaCppEngine** — Real inference engine implementing `LLMEngine`. Handles model loading, context creation, tokenization, sampling chain (temperature + top-p + repeat penalty), and token-by-token generation. Also supports LoRA adapter loading via `llama_adapter_lora_init` + `llama_set_adapter_lora`.
+
+3. **API wrangling** — The llama.cpp Swift API has some rough edges. We hit type mismatches (`OpaquePointer` vs `UnsafeMutablePointer<llama_sampler>`), deprecated APIs (`llama_token_eos` → `llama_vocab_eos`, `String(cString:)` → `String(bytes:encoding:)`), and removed APIs (`llama_kv_cache_clear`). Each was resolved by reading the actual C header signatures.
+
+4. **SwiftLint compliance** — The initial `generate()` function was 79 lines (warning at 40, error at 80). Refactored into three helpers: `tokenize()`, `buildSampler()`, and `tokenToString()`. Each is small, focused, and independently understandable.
+
+5. **Git author fix** — Discovered all previous commits had `--replace-all` as the author name/email (a git config corruption). Used `git filter-branch` to rewrite all 10 commits across all branches to the correct author: Robert Grayson <bobbbygrayson+github@gmail.com>.
+
+6. **SwiftFormat config fixes** — Found two invalid option names: `--linebreak` (should be `--linebreaks`) and `--wrapternarytoperands` (should be `--wrapternary`). Fixed to pass pre-commit hooks.
+
 ### What's Next
 
-Phase 1: Integrate llama.cpp, download Qwen3-4B GGUF, and verify base model inference on device. This will be done on the `feature/model-setup` branch.
+Continue Phase 1: download Qwen3-4B GGUF model, verify base model inference on simulator/device, and add integration tests. Then merge to main and start Phase 2 (LoRA training pipeline).
