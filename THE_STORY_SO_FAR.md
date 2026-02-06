@@ -81,6 +81,35 @@ Working on `feature/model-setup`:
 
 6. **SwiftFormat config fixes** — Found two invalid option names: `--linebreak` (should be `--linebreaks`) and `--wrapternarytoperands` (should be `--wrapternary`). Fixed to pass pre-commit hooks.
 
+### Project Rename: PocketMonster → MyMeBot
+
+Renamed the entire project from PocketMonster to MyMeBot to avoid App Store trademark conflicts with Pokemon. All modules updated: MyMeBotCore, MyMeBotInference, MyMeBotCoreTests.
+
+### Phase 1: Complete
+
+Merged `feature/model-setup` to main. LlamaCppEngine compiles and integrates with llama.cpp via mattt/llama.swift.
+
+### Phase 2: LoRA Training Pipeline (In Progress)
+
+Working on `feature/lora-training`. Referenced the existing `twitter_finetune` project which has a complete, battle-tested pipeline: 50k training posts, Qwen3-8B-4bit, MLX LoRA training with 5 adapter versions, a Python Bluesky bot, and a full Elixir inference app (bobby_posts).
+
+Key insights from `twitter_finetune`:
+- **ChatML format with varied prompts** — 10 different instruction prompts cycled across training data, with `mask_prompt: true` to train only on completions
+- **v5 hyperparameters** are the proven best: rank 8, scale 20.0, 25k iterations, 1e-5 learning rate, 16/36 layers
+- **URL-heavy post filtering** — posts dominated by URLs are poor training data for voice mimicry
+- **Training stays on Mac** — run `mlx_lm.lora` on Mac, copy adapters to iOS
+
+Built and committed:
+1. **ChatML export** — `toChatML()` and `chatMLToJSONLine()` produce JSONL matching mlx_lm.lora's expected format
+2. **Varied training prompts** — 10 prompt variants to help the model generalize beyond a single instruction
+3. **URL-heavy detection** — `isURLHeavy()` filters posts where >50% of content is URLs
+4. **Enhanced cleaning** — `cleanPostForTraining()` chains basic cleaning + URL filtering
+5. **BlueskyClient protocol** — `fetchPosts()` and `createPost()` with `MockBlueskyClient` for tests
+6. **LoRAConfig** — Swift type mirroring the YAML config, defaults match proven v5 settings
+7. **TrainingDataResult** — struct replacing tuple for pipeline output (SwiftLint large_tuple fix)
+8. **Full pipeline** — `prepareTrainingData()` takes raw posts through cleaning, formatting, and splitting
+9. **65 tests across 19 suites** — 20 new tests for Phase 2, split into TrainingPipelineTests.swift
+
 ### What's Next
 
-Continue Phase 1: download Qwen3-4B GGUF model, verify base model inference on simulator/device, and add integration tests. Then merge to main and start Phase 2 (LoRA training pipeline).
+Merge Phase 2 to main. Continue with Phase 3: on-device LoRA adapter loading + real AT Protocol Bluesky client.

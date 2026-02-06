@@ -1,19 +1,27 @@
 [
   {
+    "hash": "f41112314a0a49335f1b53648cba09fd8e5058b8",
+    "short_hash": "f411123",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:31:54-05:00",
+    "message": "test: add 20 tests for Phase 2 pipeline (65 total)\n\nSplit Phase 2 tests into TrainingPipelineTests.swift to stay under\nfile length limit. New suites: URL Detection, Enhanced Post Cleaning,\nChatML Export, Training Pipeline, Mock Bluesky Client, LoRA Config.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 2
+  },
+  {
+    "hash": "6a56483a937eaaa0e7d27dded64613062c326b0a",
+    "short_hash": "6a56483",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:30:37-05:00",
+    "message": "feat: add Phase 2 LoRA training pipeline types and functions\n\n- ChatML export format matching mlx_lm.lora's expected JSONL input\n- Varied training prompts (10 variants) for model generalization\n- URL-heavy post detection and enhanced cleaning filter\n- BlueskyClient protocol + MockBlueskyClient for testing\n- LoRAConfig with defaults matching proven v5 hyperparameters\n- TrainingDataResult and PipelineStats for pipeline output\n- PostsPage/PostRef types for AT Protocol integration\n- prepareTrainingData() full pipeline function\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
     "hash": "a6fb516d223912b3840d8fc431323470a1f95c87",
     "short_hash": "a6fb516",
     "author": "Robert Grayson",
     "date": "2026-02-05T22:09:35-05:00",
     "message": "docs: update THE_STORY_SO_FAR.md with Phase 1 progress\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
     "files_changed": 1
-  },
-  {
-    "hash": "e02c7dab820753fd07a54012d5f789aca1385022",
-    "short_hash": "e02c7da",
-    "author": "Robert Grayson",
-    "date": "2026-02-05T22:09:01-05:00",
-    "message": "docs: update deciduous graph and add GitHub Pages workflows\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
-    "files_changed": 4
   },
   {
     "hash": "b8fce841b9ac8c2855592e4667e2cfe256f7e7b4",
