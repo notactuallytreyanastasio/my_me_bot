@@ -205,6 +205,120 @@ struct MockBlueskyClientTests {
     }
 }
 
+@Suite("Prompt Selection Tests")
+struct PromptSelectionTests {
+    @Test("Index 0 returns first prompt")
+    func firstPrompt() {
+        #expect(selectTrainingPrompt(index: 0) == trainingPrompts[0])
+    }
+
+    @Test("Wraps around at list boundary")
+    func wrapsAround() {
+        let count = trainingPrompts.count
+        #expect(selectTrainingPrompt(index: count) == trainingPrompts[0])
+        #expect(
+            selectTrainingPrompt(index: count + 1) == trainingPrompts[1]
+        )
+    }
+
+    @Test("Large index wraps correctly")
+    func largeIndex() {
+        let result = selectTrainingPrompt(index: 1000)
+        #expect(trainingPrompts.contains(result))
+    }
+}
+
+@Suite("Data Pipeline Composition Tests")
+struct DataPipelineCompositionTests {
+    @Test("Full chain: raw posts to ChatML JSONL")
+    func fullChainToJSONL() throws {
+        let posts = [
+            RawPost(
+                text: "This is my authentic voice post",
+                createdAt: Date()
+            ),
+            RawPost(
+                text: "Another original thought here",
+                createdAt: Date()
+            )
+        ]
+        let result = prepareTrainingData(rawPosts: posts)
+        let jsonl = try trainingPairsToJSONL(result.train + result.eval)
+        let lines = jsonl.split(separator: "\n")
+        #expect(lines.count == 2)
+
+        let decoded = try JSONDecoder().decode(
+            ChatMLExample.self, from: Data(lines[0].utf8)
+        )
+        #expect(decoded.messages[0].role == "user")
+        #expect(decoded.messages[1].role == "assistant")
+    }
+
+    @Test("All posts filtered returns empty result")
+    func allFiltered() {
+        let posts = [
+            RawPost(text: "Hi", createdAt: Date()),
+            RawPost(
+                text: "RT @x: repost",
+                createdAt: Date(),
+                isRepost: true
+            ),
+            RawPost(
+                text: "https://example.com/very/long/url/path/here",
+                createdAt: Date()
+            )
+        ]
+        let result = prepareTrainingData(rawPosts: posts)
+        #expect(result.train.isEmpty)
+        #expect(result.stats.totalRawPosts == 3)
+        #expect(result.stats.afterCleaning == 0)
+    }
+
+    @Test("JSONL with empty pairs produces empty string")
+    func emptyJSONL() throws {
+        let jsonl = try trainingPairsToJSONL([])
+        #expect(jsonl.isEmpty)
+    }
+
+    @Test("JSONL handles special characters in text")
+    func specialChars() throws {
+        let pairs = [
+            TrainingPair(
+                prompt: "Write.",
+                completion: "Quote: \"hello\" & newline\nhere"
+            )
+        ]
+        let jsonl = try trainingPairsToJSONL(pairs)
+        let decoded = try JSONDecoder().decode(
+            ChatMLExample.self, from: Data(jsonl.utf8)
+        )
+        #expect(decoded.messages[1].content.contains("\"hello\""))
+        #expect(decoded.messages[1].content.contains("\n"))
+    }
+
+    @Test("Prompt variety in JSONL output")
+    func promptVarietyInJSONL() throws {
+        let posts = (0 ..< 20).map { idx in
+            RawPost(
+                text: "Post number \(idx) with enough content here",
+                createdAt: Date()
+            )
+        }
+        let result = prepareTrainingData(rawPosts: posts)
+        let allPairs = result.train + result.eval
+        let jsonl = try trainingPairsToJSONL(allPairs)
+        let lines = jsonl.split(separator: "\n")
+        let prompts = try lines.map { line -> String in
+            let example = try JSONDecoder().decode(
+                ChatMLExample.self, from: Data(line.utf8)
+            )
+            return example.messages[0].content
+        }
+        let unique = Set(prompts)
+        #expect(unique.count > 1)
+    }
+}
+
 @Suite("LoRA Config Tests")
 struct LoRAConfigTests {
     @Test("Default config matches proven v5 settings")

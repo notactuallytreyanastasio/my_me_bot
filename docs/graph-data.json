@@ -538,6 +538,28 @@
       "created_at": "2026-02-05T22:32:02.288203-05:00",
       "updated_at": "2026-02-05T22:32:02.288203-05:00",
       "metadata_json": "{\"branch\":\"feature/lora-training\",\"confidence\":95}"
+    },
+    {
+      "id": 54,
+      "change_id": "10977253-e153-43e2-ae41-f3ce74606cb6",
+      "node_type": "action",
+      "title": "Implement Phase 3: generation pipeline, AT Protocol records, Qwen3 thinking tag stripping",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:34:04.220070-05:00",
+      "updated_at": "2026-02-05T22:34:04.220070-05:00",
+      "metadata_json": "{\"branch\":\"feature/device-integration\",\"commit\":\"5a0c61e\",\"confidence\":95}"
+    },
+    {
+      "id": 55,
+      "change_id": "7944d877-1125-4ec9-a281-7d0050d42f5c",
+      "node_type": "outcome",
+      "title": "80 tests in 23 suites. Full end-to-end pipeline: LLM output -> strip thinking -> clean -> truncate -> validate -> AT Protocol record -> auto-post decision.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:34:04.237007-05:00",
+      "updated_at": "2026-02-05T22:34:04.237007-05:00",
+      "metadata_json": "{\"branch\":\"feature/device-integration\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1079,6 +1101,28 @@
       "weight": 1.0,
       "rationale": "Phase 2 verification",
       "created_at": "2026-02-05T22:32:02.293698-05:00"
+    },
+    {
+      "id": 79,
+      "from_node_id": 53,
+      "to_node_id": 54,
+      "from_change_id": "ff8ce18b-0bde-4a3c-9e98-d51d51a61a6e",
+      "to_change_id": "10977253-e153-43e2-ae41-f3ce74606cb6",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 3 follows Phase 2",
+      "created_at": "2026-02-05T22:34:04.226366-05:00"
+    },
+    {
+      "id": 80,
+      "from_node_id": 54,
+      "to_node_id": 55,
+      "from_change_id": "10977253-e153-43e2-ae41-f3ce74606cb6",
+      "to_change_id": "7944d877-1125-4ec9-a281-7d0050d42f5c",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 3 verification",
+      "created_at": "2026-02-05T22:34:04.242268-05:00"
     }
   ]
 }

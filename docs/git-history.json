@@ -1,19 +1,27 @@
 [
   {
+    "hash": "5a0c61e35b83e9423c364f16ea19bee10160a9d3",
+    "short_hash": "5a0c61e",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:33:56-05:00",
+    "message": "test: add 15 Phase 3 tests (80 total across 23 suites)\n\nNew suites: Thinking Tag Stripping, Generation Request, AT Protocol\nRecord, End-to-End Processing. Includes full pipeline test with\nMockLLMEngine verifying think tag stripping through auto-post.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
+    "hash": "491159778cd81a4a19c89377e8fc6922fd2f0c22",
+    "short_hash": "4911597",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:33:47-05:00",
+    "message": "feat: add Phase 3 generation pipeline and AT Protocol records\n\n- Qwen3 thinking tag stripper for <think>...</think> output\n- GenerationRequest builder from user profile and settings\n- ATProtoRecord builder for Bluesky API posting\n- processLLMOutput() end-to-end pipeline: strip tags, clean,\n  truncate, validate, build record, determine auto-post\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
     "hash": "f41112314a0a49335f1b53648cba09fd8e5058b8",
     "short_hash": "f411123",
     "author": "Robert Grayson",
     "date": "2026-02-05T22:31:54-05:00",
     "message": "test: add 20 tests for Phase 2 pipeline (65 total)\n\nSplit Phase 2 tests into TrainingPipelineTests.swift to stay under\nfile length limit. New suites: URL Detection, Enhanced Post Cleaning,\nChatML Export, Training Pipeline, Mock Bluesky Client, LoRA Config.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
     "files_changed": 2
-  },
-  {
-    "hash": "6a56483a937eaaa0e7d27dded64613062c326b0a",
-    "short_hash": "6a56483",
-    "author": "Robert Grayson",
-    "date": "2026-02-05T22:30:37-05:00",
-    "message": "feat: add Phase 2 LoRA training pipeline types and functions\n\n- ChatML export format matching mlx_lm.lora's expected JSONL input\n- Varied training prompts (10 variants) for model generalization\n- URL-heavy post detection and enhanced cleaning filter\n- BlueskyClient protocol + MockBlueskyClient for testing\n- LoRAConfig with defaults matching proven v5 hyperparameters\n- TrainingDataResult and PipelineStats for pipeline output\n- PostsPage/PostRef types for AT Protocol integration\n- prepareTrainingData() full pipeline function\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
-    "files_changed": 3
   },
   {
     "hash": "a6fb516d223912b3840d8fc431323470a1f95c87",

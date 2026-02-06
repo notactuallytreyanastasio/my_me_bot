@@ -140,6 +140,37 @@ struct TruncationTests {
     }
 }
 
+@Suite("Post Processing Composition Tests")
+struct PostProcessingCompositionTests {
+    @Test("processGeneratedPost truncates then validates")
+    func truncateThenValidate() {
+        let longText = String(repeating: "word ", count: 100)
+        let result = processGeneratedPost(longText)
+        #expect(result.text.count <= BlueskyLimits.maxPostLength)
+        #expect(result.validation == .valid)
+    }
+
+    @Test("processGeneratedPost trims whitespace")
+    func trimsWhitespace() {
+        let result = processGeneratedPost("  Hello world!  ")
+        #expect(result.text == "Hello world!")
+        #expect(result.validation == .valid)
+    }
+
+    @Test("processGeneratedPost handles empty input")
+    func emptyInput() {
+        let result = processGeneratedPost("")
+        #expect(result.validation == .empty)
+    }
+
+    @Test("processGeneratedPost short text passes through")
+    func shortText() {
+        let result = processGeneratedPost("Just a test post")
+        #expect(result.text == "Just a test post")
+        #expect(result.validation == .valid)
+    }
+}
+
 @Suite("Auto-Post Decision Tests")
 struct AutoPostDecisionTests {
     let validPost = ProcessedPost(
