@@ -1,0 +1,16 @@
+--indent 4
+--indentcase false
+--linebreak lf
+--maxwidth 120
+--trimwhitespace always
+--wraparguments before-first
+--wrapcollections before-first
+--wrapparameters before-first
+--wrapternarytoperands before-operators
+--stripunusedargs closure-only
+--self init-only
+--semicolons never
+--importgrouping alpha
+--commas inline
+--ifdef no-indent
+--exclude .build,Build,DerivedData

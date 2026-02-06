@@ -15,13 +15,14 @@ AUDIT regularly -> Check for missing connections
 
 ### Behavioral Triggers - MUST LOG WHEN:
 
-| Trigger | Log Type | Example |
-|---------|----------|---------|
-| User asks for a new feature | `goal` **with -p** | "Add dark mode" |
-| Choosing between approaches | `decision` | "Choose state management" |
-| About to write/edit code | `action` | "Implementing Redux store" |
-| Something worked or failed | `outcome` | "Redux integration successful" |
-| Notice something interesting | `observation` | "Existing code uses hooks" |
+| Trigger | Log Type | Flow Position | Example |
+|---------|----------|---------------|---------|
+| User asks for a new feature | `goal` **with -p** | Start | "Add dark mode" |
+| Identifying possible approaches | `option` | goal -> **option** | "Use Redux for state" |
+| Committing to an approach | `decision` | option -> **decision** | "Chose Redux over Context" |
+| About to write/edit code | `action` | decision -> **action** | "Implementing Redux store" |
+| Something worked or failed | `outcome` | action -> **outcome** | "Redux integration successful" |
+| Notice something interesting | `observation` | Attaches anywhere | "Existing code uses hooks" |
 
 ### CRITICAL: Capture VERBATIM User Prompts
 
@@ -61,16 +62,32 @@ cat prompt.txt | deciduous prompt <node_id>  # Multi-line from stdin
 
 Prompts are viewable in the web viewer.
 
+### CRITICAL: Node Flow Order
+
+**The graph follows a strict directional flow:**
+
+```
+goal -> options -> decisions -> actions -> outcomes
+```
+
+- **Goals** lead to **options** (possible approaches to explore)
+- **Options** lead to **decisions** (choosing which option to pursue)
+- **Decisions** lead to **actions** (implementing the choice)
+- **Actions** lead to **outcomes** (results of the implementation)
+
+**NEVER reverse this flow.** Goals do NOT lead directly to decisions. Options do NOT come after decisions.
+
 ### CRITICAL: Maintain Connections
 
 **The graph's value is in its CONNECTIONS, not just nodes.**
 
 | When you create... | IMMEDIATELY link to... |
 |-------------------|------------------------|
-| `outcome` | The action/goal it resolves |
-| `action` | The goal/decision that spawned it |
-| `option` | Its parent decision |
-| `observation` | Related goal/action |
+| `option` | The parent goal it addresses |
+| `decision` | The option(s) that were evaluated |
+| `action` | The decision that spawned it |
+| `outcome` | The action it resolves |
+| `observation` | Related goal/option/action |
 | `revisit` | The decision/outcome being reconsidered |
 
 **Root `goal` nodes are the ONLY valid orphans.**
@@ -186,3 +203,23 @@ deciduous diff apply --dry-run .deciduous/patches/teammate.json
 ```
 
 PR workflow: Export patch -> commit patch file -> PR -> teammates apply.
+
+### THE_STORY_SO_FAR.md — Running Narrative Log
+
+**MANDATORY: Keep `THE_STORY_SO_FAR.md` updated as you work.**
+
+This file is a structured narrative log of all work and thought — not bullet points, but a readable story of what was done, why, and how it connects. It functions as a context cache for future sessions.
+
+**When to update:**
+- After completing a phase or significant milestone
+- After making a key decision (model choice, architecture change, etc.)
+- After discovering something important (constraint, bug, insight)
+- At the end of every work session
+
+**What to write:**
+- WHY decisions were made, not just WHAT was decided
+- How pieces connect to each other
+- Design rationale and tradeoffs considered
+- What's next and why
+
+**Format:** Chronological sections with narrative paragraphs. Keep it readable for a human or AI picking up context cold.
