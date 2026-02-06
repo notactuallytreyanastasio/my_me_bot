@@ -111,3 +111,140 @@ public enum PostMode: Equatable, Sendable {
     case review
     case auto
 }
+
+// MARK: - ChatML Training Format
+
+/// A single message in ChatML format.
+public struct ChatMLMessage: Codable, Equatable, Sendable {
+    public let role: String
+    public let content: String
+
+    public init(role: String, content: String) {
+        self.role = role
+        self.content = content
+    }
+}
+
+/// A ChatML training example (one JSONL line).
+public struct ChatMLExample: Codable, Equatable, Sendable {
+    public let messages: [ChatMLMessage]
+
+    public init(messages: [ChatMLMessage]) {
+        self.messages = messages
+    }
+}
+
+// MARK: - LoRA Training Configuration
+
+/// Configuration for LoRA fine-tuning via mlx_lm.lora.
+/// Mirrors the YAML config format used by the training script.
+public struct LoRAConfig: Equatable, Sendable {
+    public let modelName: String
+    public let rank: Int
+    public let scale: Float
+    public let dropout: Float
+    public let iterations: Int
+    public let learningRate: Float
+    public let batchSize: Int
+    public let gradAccumulationSteps: Int
+    public let maxSeqLength: Int
+    public let numLayers: Int?
+    public let evalRatio: Float
+    public let seed: Int
+
+    public init(
+        modelName: String = "Qwen/Qwen3-4B",
+        rank: Int = 8,
+        scale: Float = 20.0,
+        dropout: Float = 0.0,
+        iterations: Int = 25000,
+        learningRate: Float = 1e-5,
+        batchSize: Int = 1,
+        gradAccumulationSteps: Int = 8,
+        maxSeqLength: Int = 256,
+        numLayers: Int? = nil,
+        evalRatio: Float = 0.05,
+        seed: Int = 42
+    ) {
+        self.modelName = modelName
+        self.rank = rank
+        self.scale = scale
+        self.dropout = dropout
+        self.iterations = iterations
+        self.learningRate = learningRate
+        self.batchSize = batchSize
+        self.gradAccumulationSteps = gradAccumulationSteps
+        self.maxSeqLength = maxSeqLength
+        self.numLayers = numLayers
+        self.evalRatio = evalRatio
+        self.seed = seed
+    }
+}
+
+// MARK: - Bluesky API Types
+
+/// A page of posts from the Bluesky API.
+public struct PostsPage: Equatable, Sendable {
+    public let posts: [RawPost]
+    public let cursor: String?
+
+    public init(posts: [RawPost], cursor: String?) {
+        self.posts = posts
+        self.cursor = cursor
+    }
+}
+
+/// A reference to a created post on Bluesky.
+public struct PostRef: Equatable, Sendable {
+    public let uri: String
+    public let cid: String
+
+    public init(uri: String, cid: String) {
+        self.uri = uri
+        self.cid = cid
+    }
+}
+
+// MARK: - Training Pipeline Result
+
+/// Result of the full data preparation pipeline.
+public struct TrainingDataResult: Equatable, Sendable {
+    public let train: [TrainingPair]
+    public let eval: [TrainingPair]
+    public let stats: PipelineStats
+
+    public init(
+        train: [TrainingPair],
+        eval: [TrainingPair],
+        stats: PipelineStats
+    ) {
+        self.train = train
+        self.eval = eval
+        self.stats = stats
+    }
+}
+
+// MARK: - Training Pipeline Stats
+
+/// Statistics from running the data preparation pipeline.
+public struct PipelineStats: Equatable, Sendable {
+    public let totalRawPosts: Int
+    public let afterCleaning: Int
+    public let afterURLFilter: Int
+    public let trainCount: Int
+    public let evalCount: Int
+
+    public init(
+        totalRawPosts: Int,
+        afterCleaning: Int,
+        afterURLFilter: Int,
+        trainCount: Int,
+        evalCount: Int
+    ) {
+        self.totalRawPosts = totalRawPosts
+        self.afterCleaning = afterCleaning
+        self.afterURLFilter = afterURLFilter
+        self.trainCount = trainCount
+        self.evalCount = evalCount
+    }
+}
