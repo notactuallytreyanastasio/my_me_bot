@@ -7,14 +7,14 @@ struct ModelInfoTests {
     @Test("Default model info has correct name")
     func defaultName() {
         let info = defaultModelInfo()
-        #expect(info.name == "Qwen3-4B")
+        #expect(info.name == "Bobby-Qwen3-8B-Fused")
     }
 
     @Test("Default model info has GGUF filename")
     func defaultFilename() {
         let info = defaultModelInfo()
         #expect(info.filename.hasSuffix(".gguf"))
-        #expect(info.filename.contains("q4_k_m"))
+        #expect(info.filename.contains("q4km"))
     }
 
     @Test("Default model info has HuggingFace URL")
@@ -25,11 +25,11 @@ struct ModelInfoTests {
         )
     }
 
-    @Test("Default model size is approximately 2.5GB")
+    @Test("Default model size is approximately 4.7GB")
     func defaultSize() {
         let info = defaultModelInfo()
-        #expect(info.expectedSizeBytes > 2_000_000_000)
-        #expect(info.expectedSizeBytes < 3_000_000_000)
+        #expect(info.expectedSizeBytes > 4_000_000_000)
+        #expect(info.expectedSizeBytes < 6_000_000_000)
     }
 }
 

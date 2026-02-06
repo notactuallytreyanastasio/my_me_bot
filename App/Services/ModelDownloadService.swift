@@ -39,7 +39,15 @@ final class ModelDownloadService: NSObject, @unchecked Sendable {
     }
 
     var isDownloaded: Bool {
-        FileManager.default.fileExists(atPath: modelPath.path)
+        guard FileManager.default.fileExists(
+            atPath: modelPath.path
+        ) else {
+            return false
+        }
+        let size = (try? FileManager.default.attributesOfItem(
+            atPath: modelPath.path
+        )[.size] as? Int64) ?? 0
+        return size > 1_000_000
     }
 
     func checkExistingModel() {
@@ -54,12 +62,14 @@ final class ModelDownloadService: NSObject, @unchecked Sendable {
                 withResumeData: resumeData
             )
         } else {
+            print("[Download] Starting: \(modelInfo.downloadURL)")
             downloadTask = urlSession.downloadTask(
                 with: modelInfo.downloadURL
             )
         }
         state = .downloading(progress: 0.0)
         downloadTask?.resume()
+        print("[Download] Task resumed")
     }
 
     func cancelDownload() {
@@ -78,13 +88,10 @@ extension ModelDownloadService: URLSessionDownloadDelegate {
         downloadTask _: URLSessionDownloadTask,
         didFinishDownloadingTo location: URL
     ) {
+        print("[Download] Finished downloading to: \(location)")
         state = .verifying
         do {
-            if FileManager.default.fileExists(
-                atPath: modelPath.path
-            ) {
-                try FileManager.default.removeItem(at: modelPath)
-            }
+            try? FileManager.default.removeItem(at: modelPath)
             try FileManager.default.moveItem(
                 at: location, to: modelPath
             )
@@ -104,6 +111,7 @@ extension ModelDownloadService: URLSessionDownloadDelegate {
         guard totalBytesExpectedToWrite > 0 else { return }
         let progress = Double(totalBytesWritten)
             / Double(totalBytesExpectedToWrite)
+        print("[Download] \(totalBytesWritten)/\(totalBytesExpectedToWrite)")
         state = .downloading(progress: progress)
     }
 
@@ -113,6 +121,7 @@ extension ModelDownloadService: URLSessionDownloadDelegate {
         didCompleteWithError error: (any Error)?
     ) {
         if let error {
+            print("[Download] Error: \(error)")
             let nsError = error as NSError
             if nsError.code == NSURLErrorCancelled {
                 return

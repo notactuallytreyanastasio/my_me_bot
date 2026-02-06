@@ -157,15 +157,18 @@ struct EndToEndProcessingTests {
         #expect(result.post.text == "The actual post")
     }
 
-    @Test("Truncates long output")
-    func truncatesLong() {
+    @Test("Preserves long output with tooLong validation")
+    func preservesLongOutput() {
         let longText = String(repeating: "word ", count: 100)
         let result = processLLMOutput(
             raw: longText,
             settings: PostSettings()
         )
-        #expect(result.post.text.count <= BlueskyLimits.maxPostLength)
-        #expect(result.post.validation == .valid)
+        #expect(result.post.text.count > BlueskyLimits.maxPostLength)
+        #expect(result.post.validation == .tooLong(
+            characterCount: result.post.text.count,
+            limit: BlueskyLimits.maxPostLength
+        ))
     }
 
     @Test("Rejects empty output for auto-post")

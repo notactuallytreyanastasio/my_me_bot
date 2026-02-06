@@ -45,12 +45,18 @@ struct GeneratePostView: View {
                     ProgressView()
                         .tint(.white)
                 } else {
-                    Image(systemName: "wand.and.stars")
+                    Image(
+                        systemName: viewModel.generatedPost == nil
+                            ? "wand.and.stars"
+                            : "arrow.trianglehead.clockwise"
+                    )
                 }
                 Text(
                     viewModel.isGenerating
                         ? "Generating..."
-                        : "Generate Post"
+                        : viewModel.generatedPost == nil
+                            ? "Generate Post"
+                            : "Regenerate"
                 )
             }
             .frame(maxWidth: .infinity)
@@ -79,6 +85,7 @@ struct GeneratePostView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(post.text)
                 .font(.body)
+                .textSelection(.enabled)
 
             HStack {
                 validationBadge(post.validation)

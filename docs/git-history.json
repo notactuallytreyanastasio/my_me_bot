@@ -1,10 +1,10 @@
 [
   {
-    "hash": "46e24f4a6188ed81c2e291a91f5404c7a4b91a3d",
-    "short_hash": "46e24f4",
+    "hash": "d7c1f66f7404245fc0b5d995a3addf17e64699ff",
+    "short_hash": "d7c1f66",
     "author": "Robert Grayson",
-    "date": "2026-02-05T23:13:09-05:00",
-    "message": "feat: add model download service, chat interface, and wiring\n\nModel download (imperative shell):\n- ModelDownloadService: URLSessionDownloadTask with resume support\n- ModelDownloadView: progress bar, download/cancel/retry UI\n- Downloads Qwen3-4B Q4_K_M GGUF to Documents directory\n\nChat interface:\n- ModelManager: wraps LLMEngine protocol, MockLLMEngine for dev\n- ChatViewModel: manages conversation, formats ChatML, strips\n  thinking tags from responses\n- ChatView: message bubbles, input bar, auto-scroll, loading state\n\nApp wiring:\n- ContentView: download flow -> model loading -> chat view\n- MyMeBotApp: initializes services and passes to ContentView\n\nFix: use single authentic voice training prompt per user preference.\n\nXcode build succeeds (CODE_SIGNING_ALLOWED=NO).\n183 tests across 51 suites, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "date": "2026-02-05T23:16:48-05:00",
+    "message": "feat: add LoRA toggle, post generation, and training data import\n\nLoRA adapter support:\n- ModelManager: loadAdapter/unloadAdapter with state tracking\n- SettingsView: adapter on/off toggle, file picker for .gguf files\n- Model info display (name, size, status)\n\nPost generation (display only):\n- PostGenerationViewModel: generates post via model, runs through\n  processLLMOutput pipeline (strip thinking → clean → truncate → validate)\n- GeneratePostView: optional topic input, generate button, post card\n  with character count and validation badge\n- No Bluesky posting — just local display\n\nTraining data import:\n- ImportViewModel: imports .gguf adapters and .jsonl training data,\n  validates ChatML format, copies to Documents directory\n- ImportDataView: file picker, status messages, imported files list\n  with delete support\n\nApp structure:\n- Tab bar with Chat, Post, Import, and Settings tabs\n- ContentView orchestrates download → load → tab view flow\n\n183 tests across 51 suites, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
     "files_changed": 8
   },
   {

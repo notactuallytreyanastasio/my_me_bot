@@ -12,33 +12,12 @@ let package = Package(
         .library(
             name: "MyMeBotCore",
             targets: ["MyMeBotCore"]
-        ),
-        .library(
-            name: "MyMeBotInference",
-            targets: ["MyMeBotInference"]
-        )
-    ],
-    dependencies: [
-        .package(
-            url: "https://github.com/mattt/llama.swift",
-            .upToNextMajor(from: "1.7205.0")
         )
     ],
     targets: [
         .target(
             name: "MyMeBotCore",
             path: "Sources/MyMeBotCore"
-        ),
-        .target(
-            name: "MyMeBotInference",
-            dependencies: [
-                "MyMeBotCore",
-                .product(name: "Llama", package: "llama.swift")
-            ],
-            path: "Sources/MyMeBotInference",
-            swiftSettings: [
-                .interoperabilityMode(.Cxx)
-            ]
         ),
         .testTarget(
             name: "MyMeBotCoreTests",

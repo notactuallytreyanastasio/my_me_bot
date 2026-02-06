@@ -11,16 +11,27 @@ final class ModelManager: @unchecked Sendable {
     var adapterPath: String?
 
     private var engine: (any LLMEngine)?
+    private let inferenceQueue = DispatchQueue(
+        label: "com.mymebot.inference"
+    )
 
     func loadModel(at path: String) async {
         isLoading = true
         loadError = nil
 
-        do {
-            engine = try Self.createEngine(modelPath: path)
+        let eng: LlamaCppEngine = await withCheckedContinuation { cont in
+            inferenceQueue.async {
+                let loaded = LlamaCppEngine(modelPath: path)
+                cont.resume(returning: loaded)
+            }
+        }
+        if eng.isLoaded {
+            engine = eng
             isLoaded = true
-        } catch {
-            loadError = error.localizedDescription
+            print("[Model] Ready")
+        } else {
+            loadError = "Failed to load model at: \(path)"
+            print("[Model] Failed to load")
         }
 
         isLoading = false
@@ -30,12 +41,21 @@ final class ModelManager: @unchecked Sendable {
         prompt: String,
         config: InferenceConfig = InferenceConfig()
     ) async throws -> String {
-        guard let engine else {
+        guard let engine = engine as? LlamaCppEngine else {
             throw ModelManagerError.modelNotLoaded
         }
-        return try await engine.generate(
-            prompt: prompt, config: config
-        )
+        return try await withCheckedThrowingContinuation { cont in
+            inferenceQueue.async {
+                do {
+                    let result = try engine.generateSync(
+                        prompt: prompt, config: config
+                    )
+                    cont.resume(returning: result)
+                } catch {
+                    cont.resume(throwing: error)
+                }
+            }
+        }
     }
 
     func loadAdapter(at path: String, scale: Float = 1.0) {
@@ -47,17 +67,6 @@ final class ModelManager: @unchecked Sendable {
     func unloadAdapter() {
         adapterPath = nil
         isAdapterLoaded = false
-    }
-
-    private static func createEngine(
-        modelPath _: String
-    ) throws -> any LLMEngine {
-        MockLLMEngine(
-            response: "Hello! I'm MyMeBot running on your device. "
-                + "This is a mock response for development. "
-                + "On a real device with the model loaded, "
-                + "Qwen3-4B would generate text here."
-        )
     }
 }
 

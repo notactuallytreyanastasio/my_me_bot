@@ -87,18 +87,43 @@ public func truncateToBlueskyLimit(_ text: String) -> String {
     return truncated + "\u{2026}"
 }
 
+// MARK: - Post Cleaning (Pure Functions)
+
+/// Removes emoji characters from text.
+public func stripEmoji(_ text: String) -> String {
+    text.unicodeScalars
+        .filter { !$0.properties.isEmoji || $0.value < 128 }
+        .map { String($0) }
+        .joined()
+}
+
+/// Removes hashtags (e.g. "#topic") from text.
+public func stripHashtags(_ text: String) -> String {
+    var result = text
+    if let regex = try? NSRegularExpression(pattern: "#\\w+") {
+        let range = NSRange(result.startIndex..., in: result)
+        result = regex.stringByReplacingMatches(
+            in: result, range: range, withTemplate: ""
+        )
+    }
+    return result
+        .replacingOccurrences(of: "  ", with: " ")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
 // MARK: - Post Processing (Pure Functions)
 
 /// Processes raw LLM output into a validated post.
 /// - Parameter raw: Raw text from the LLM
 /// - Returns: Processed post with validation status
 public func processGeneratedPost(_ raw: String) -> ProcessedPost {
-    let cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-    let truncated = truncateToBlueskyLimit(cleaned)
-    let validation = validateGeneratedPost(truncated)
+    var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    cleaned = stripEmoji(cleaned)
+    cleaned = stripHashtags(cleaned)
+    let validation = validateGeneratedPost(cleaned)
 
     return ProcessedPost(
-        text: truncated,
+        text: cleaned,
         validation: validation,
         generatedAt: Date()
     )
@@ -130,17 +155,24 @@ public func shouldAutoPost(
 /// Qwen3 wraps internal reasoning in <think>...</think> tags
 /// that must be removed before displaying or posting.
 public func stripThinkingTags(_ text: String) -> String {
-    let pattern = "<think>[\\s\\S]*?</think>"
-    guard let regex = try? NSRegularExpression(
-        pattern: pattern
-    ) else {
-        return text
+    // First strip closed <think>...</think> blocks
+    let closedPattern = "<think>[\\s\\S]*?</think>"
+    var result = text
+    if let regex = try? NSRegularExpression(pattern: closedPattern) {
+        let range = NSRange(result.startIndex..., in: result)
+        result = regex.stringByReplacingMatches(
+            in: result, range: range, withTemplate: ""
+        )
     }
-    let range = NSRange(text.startIndex..., in: text)
-    let cleaned = regex.stringByReplacingMatches(
-        in: text, range: range, withTemplate: ""
-    )
-    return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+    // Then strip unclosed <think> (model ran out of tokens mid-thought)
+    let unclosedPattern = "<think>[\\s\\S]*$"
+    if let regex = try? NSRegularExpression(pattern: unclosedPattern) {
+        let range = NSRange(result.startIndex..., in: result)
+        result = regex.stringByReplacingMatches(
+            in: result, range: range, withTemplate: ""
+        )
+    }
+    return result.trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
 // MARK: - Generation Request (Pure Functions)

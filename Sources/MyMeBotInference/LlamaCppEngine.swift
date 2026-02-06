@@ -1,5 +1,5 @@
 import Foundation
-import Llama
+import LlamaSwift
 import MyMeBotCore
 
 /// Errors that can occur during LLM inference.

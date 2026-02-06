@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var postViewModel: PostGenerationViewModel?
     @State private var importViewModel = ImportViewModel()
     @State private var selectedTab = 0
+    @State private var modelLoadStarted = false
 
     var body: some View {
         Group {
@@ -109,6 +110,8 @@ struct ContentView: View {
     }
 
     private func loadModel() {
+        guard !modelLoadStarted else { return }
+        modelLoadStarted = true
         let path = downloadService.modelPath.path
         chatViewModel = ChatViewModel(
             modelManager: modelManager

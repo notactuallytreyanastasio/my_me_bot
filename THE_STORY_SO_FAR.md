@@ -255,11 +255,28 @@ Imperative shell in `App/`:
 
 **183 tests across 51 suites** — 32 new tests for ChatML formatting and model download types.
 
+### Model Conversion: MLX → GGUF (2026-02-06)
+
+Discovered the LoRA adapters from `twitter_finetune` were trained on **Qwen3-8B** (hidden_size=4096), not Qwen3-4B (hidden_size=2560). The adapters are incompatible with the 4B model. However, `fused_model_v3` has the LoRA weights already **baked into** the 8B base — no runtime adapter loading needed.
+
+**The conversion pipeline** (MLX 4-bit → GGUF Q4_K_M) required three steps because `convert_hf_to_gguf.py` doesn't support MLX's quantization format:
+
+1. **Dequantize** MLX 4-bit → bf16 safetensors via `mlx_lm.convert --dequantize` (~15GB)
+2. **Convert** bf16 safetensors → GGUF q8_0 via `convert_hf_to_gguf.py` (8.7GB)
+3. **Quantize** GGUF q8_0 → Q4_K_M via `llama-quantize --allow-requantize` (4.7GB)
+
+Disk space was tight (32GB free on a 460GB drive) — had to delete each intermediate before proceeding to the next step.
+
+**Result**: `bobby-qwen3-8b-fused-q4km.gguf` — 4.7GB, Qwen3-8B architecture with fine-tuned voice baked in.
+
+**App updates**:
+- `ModelDownload.swift`: model name → "Bobby-Qwen3-8B-Fused", filename → `bobby-qwen3-8b-fused-q4km.gguf`, size → ~5GB
+- `LlamaCppEngine.swift`: n_ctx reduced from 2048 to 1024 (8B model needs more memory per layer)
+- Tests updated, 183 passing
+
 ### What's Next
 
-The pure scheduling core is complete. Remaining work:
-1. Create an iOS app target in the Xcode project
-2. Add `GenerateBlueskyPostIntent: AppIntent` conformance (thin shell calling Core functions)
-3. Register with Shortcuts app
-4. Handle background execution constraints
-5. Wire up real `LlamaCppEngine` + `ATProtoBlueskyClient` in the app target
+1. Transfer `bobby-qwen3-8b-fused-q4km.gguf` to iPhone Documents directory
+2. Test fused 8B model on device (4.7GB + KV cache should fit in 8GB GPU budget)
+3. Verify post generation produces output in trained voice
+4. Wire up actual Bluesky posting via `ATProtoBlueskyClient`

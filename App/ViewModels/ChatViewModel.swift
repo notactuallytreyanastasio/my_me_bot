@@ -30,6 +30,7 @@ final class ChatViewModel {
         let text = inputText.trimmingCharacters(
             in: .whitespacesAndNewlines
         )
+        print("[Chat] sendMessage called, text: '\(text)'")
         guard !text.isEmpty else { return }
 
         inputText = ""
@@ -40,6 +41,7 @@ final class ChatViewModel {
             content: appendNoThink(text)
         )
         messages.append(userMessage)
+        print("[Chat] User message appended, count: \(messages.count)")
 
         isGenerating = true
         defer { isGenerating = false }
@@ -51,10 +53,12 @@ final class ChatViewModel {
             )
             let allMessages = [systemMessage] + messages
             let prompt = formatChatMLConversation(allMessages)
+            print("[Chat] Prompt length: \(prompt.count)")
 
             let response = try await modelManager.generate(
                 prompt: prompt, config: config
             )
+            print("[Chat] Response: \(response.prefix(100))")
 
             let cleaned = stripThinkingTags(response)
             let assistantMessage = ChatMessage(
@@ -63,6 +67,7 @@ final class ChatViewModel {
             )
             messages.append(assistantMessage)
         } catch {
+            print("[Chat] Error: \(error)")
             errorMessage = error.localizedDescription
         }
     }

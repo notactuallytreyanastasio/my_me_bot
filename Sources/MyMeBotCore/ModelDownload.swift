@@ -35,14 +35,14 @@ public struct ModelInfo: Equatable, Sendable {
 
 // MARK: - Pure Functions
 
-/// Returns the default model info for Qwen3-4B Q4_K_M.
+/// Returns the default model info for Qwen3-8B fused (fine-tuned) Q4_K_M.
 public func defaultModelInfo() -> ModelInfo {
     ModelInfo(
-        name: "Qwen3-4B",
-        filename: "qwen3-4b-q4_k_m.gguf",
+        name: "Bobby-Qwen3-8B-Fused",
+        filename: "bobby-qwen3-8b-fused-q4km.gguf",
         // swiftlint:disable:next force_unwrapping
-        downloadURL: URL(string: "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/qwen3-4b-q4_k_m.gguf")!,
-        expectedSizeBytes: 2_684_354_560
+        downloadURL: URL(string: "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf")!,
+        expectedSizeBytes: 5_045_723_136
     )
 }
 

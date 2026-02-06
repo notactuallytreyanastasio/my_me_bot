@@ -19,7 +19,12 @@ targets:
     dependencies:
       - package: MyMeBot
         product: MyMeBotCore
+      - framework: Frameworks/llama.xcframework
+        embed: true
     settings:
       base:
         INFOPLIST_FILE: App/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.mymebot.app
+        SWIFT_OBJC_INTEROP_MODE: objcxx
+        DEVELOPMENT_TEAM: NY422J2AAW
+        CODE_SIGN_STYLE: Automatic

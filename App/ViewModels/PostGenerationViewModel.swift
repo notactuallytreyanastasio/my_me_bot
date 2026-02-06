@@ -15,35 +15,38 @@ final class PostGenerationViewModel {
         self.modelManager = modelManager
     }
 
-    func generatePost(
-        userProfile: UserProfile? = nil,
-        topic: String? = nil
-    ) async {
+    func generatePost(topic: String? = nil) async {
         isGenerating = true
         errorMessage = nil
         generatedPost = nil
 
         do {
-            let profile = userProfile ?? UserProfile(
-                handle: "user.bsky.social",
-                displayName: "User",
-                bio: "A creative person who posts interesting things."
-            )
-            let request = buildGenerationRequest(
-                config: InferenceConfig(
-                    temperature: 0.8,
-                    topP: 0.9,
-                    maxTokens: 300,
-                    repeatPenalty: 1.1
-                ),
-                userProfile: profile,
-                recentPosts: [],
-                topic: topic
+            // Match the LoRA training format: ChatML with
+            // training prompt as user message, no system prompt.
+            // The model was fine-tuned on this exact format.
+            var userMessage = trainingPrompts[0]
+                + " Never use emoji. Never use hashtags."
+            if let topic, !topic.isEmpty {
+                userMessage += "\n\nTopic: \(topic)"
+            }
+            userMessage = appendNoThink(userMessage)
+
+            let messages = [
+                ChatMessage(role: .user, content: userMessage)
+            ]
+            let prompt = formatChatMLConversation(messages)
+
+            // Use the bobby_posts inference config for
+            // natural-sounding posts
+            let config = InferenceConfig(
+                temperature: 0.95,
+                topP: 0.9,
+                maxTokens: 280,
+                repeatPenalty: 1.1
             )
 
             let raw = try await modelManager.generate(
-                prompt: request.prompt,
-                config: request.config
+                prompt: prompt, config: config
             )
 
             let result = processLLMOutput(

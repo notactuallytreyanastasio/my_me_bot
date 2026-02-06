@@ -142,12 +142,15 @@ struct TruncationTests {
 
 @Suite("Post Processing Composition Tests")
 struct PostProcessingCompositionTests {
-    @Test("processGeneratedPost truncates then validates")
-    func truncateThenValidate() {
+    @Test("processGeneratedPost preserves long text with tooLong validation")
+    func preservesLongText() {
         let longText = String(repeating: "word ", count: 100)
         let result = processGeneratedPost(longText)
-        #expect(result.text.count <= BlueskyLimits.maxPostLength)
-        #expect(result.validation == .valid)
+        #expect(result.text.count > BlueskyLimits.maxPostLength)
+        #expect(result.validation == .tooLong(
+            characterCount: result.text.count,
+            limit: BlueskyLimits.maxPostLength
+        ))
     }
 
     @Test("processGeneratedPost trims whitespace")
@@ -207,5 +210,51 @@ struct AutoPostDecisionTests {
     func enabledWithInvalidPostNoValidation() {
         let settings = PostSettings(autoPostEnabled: true, requireValidation: false)
         #expect(shouldAutoPost(invalidPost, settings: settings) == true)
+    }
+}
+
+@Suite("Emoji Stripping Tests")
+struct EmojiStrippingTests {
+    @Test("Strips emoji from text")
+    func stripsEmoji() {
+        let result = stripEmoji("Hello world 🌍🔥")
+        #expect(!result.contains("🌍"))
+        #expect(!result.contains("🔥"))
+        #expect(result.contains("Hello world"))
+    }
+
+    @Test("Preserves plain text")
+    func preservesPlainText() {
+        let result = stripEmoji("Just a normal post")
+        #expect(result == "Just a normal post")
+    }
+
+    @Test("Preserves numbers and punctuation")
+    func preservesNumbers() {
+        let result = stripEmoji("Test 123! @user #tag")
+        #expect(result == "Test 123! @user #tag")
+    }
+}
+
+@Suite("Hashtag Stripping Tests")
+struct HashtagStrippingTests {
+    @Test("Strips hashtags from text")
+    func stripsHashtags() {
+        let result = stripHashtags("Great day #blessed #happy")
+        #expect(!result.contains("#blessed"))
+        #expect(!result.contains("#happy"))
+        #expect(result.contains("Great day"))
+    }
+
+    @Test("Preserves text without hashtags")
+    func preservesPlainText() {
+        let result = stripHashtags("No hashtags here")
+        #expect(result == "No hashtags here")
+    }
+
+    @Test("Strips mid-sentence hashtags")
+    func stripsMidSentence() {
+        let result = stripHashtags("This #topic is interesting")
+        #expect(result == "This is interesting")
     }
 }
