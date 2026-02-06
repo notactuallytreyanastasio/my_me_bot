@@ -604,6 +604,72 @@
       "created_at": "2026-02-05T22:43:41.601462-05:00",
       "updated_at": "2026-02-05T22:43:41.601462-05:00",
       "metadata_json": "{\"branch\":\"feature/device-integration\",\"commit\":\"c8c1320\",\"confidence\":95}"
+    },
+    {
+      "id": 60,
+      "change_id": "4dcaa352-edb0-4892-8858-765819d60e6b",
+      "node_type": "action",
+      "title": "Start Phase 4: scheduling via Shortcuts + App Intents",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:44:21.249512-05:00",
+      "updated_at": "2026-02-05T22:44:21.249512-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":85}"
+    },
+    {
+      "id": 61,
+      "change_id": "8ba11d2a-6c15-41ea-8ba4-b51ec704b4c8",
+      "node_type": "action",
+      "title": "Implement pure scheduling functions: ScheduleConfig, isWithinPostingWindow, hasMinimumInterval, isUnderDailyLimit, shouldGenerateNow, nextPostTime",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:46:01.407837-05:00",
+      "updated_at": "2026-02-05T22:46:01.407837-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"commit\":\"5e83f55\",\"confidence\":95,\"files\":[\"Sources/MyMeBotCore/Scheduling.swift\"]}"
+    },
+    {
+      "id": 62,
+      "change_id": "1ee40dab-1762-4336-9b3f-bbbb168ff12f",
+      "node_type": "action",
+      "title": "Build IntentResponse and NotificationContent types with pure builder functions for Shortcuts integration",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:46:06.412043-05:00",
+      "updated_at": "2026-02-05T22:46:06.412043-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"commit\":\"5e83f55\",\"confidence\":95,\"files\":[\"Sources/MyMeBotCore/Scheduling.swift\"]}"
+    },
+    {
+      "id": 63,
+      "change_id": "b389bd55-5201-439b-b12c-d38dcd510074",
+      "node_type": "action",
+      "title": "Write 29 tests for scheduling constraints, intent responses, and notification content across 8 suites",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:46:06.425977-05:00",
+      "updated_at": "2026-02-05T22:46:06.425977-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"commit\":\"5e83f55\",\"confidence\":95,\"files\":[\"Tests/MyMeBotCoreTests/SchedulingTests.swift\",\"Tests/MyMeBotCoreTests/IntentResponseTests.swift\"]}"
+    },
+    {
+      "id": 64,
+      "change_id": "a40d18b0-05c6-4020-b181-c01060298ce3",
+      "node_type": "outcome",
+      "title": "151 tests in 44 suites. All scheduling pure functions verified: time window boundaries, minimum intervals, daily limits, composition via shouldGenerateNow, next post time calculation.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:46:12.457576-05:00",
+      "updated_at": "2026-02-05T22:46:12.457576-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"commit\":\"5e83f55\",\"confidence\":95}"
+    },
+    {
+      "id": 65,
+      "change_id": "25e3895f-bba1-4d5c-92a8-2a1b37e79e02",
+      "node_type": "observation",
+      "title": "App Intents framework requires an iOS app target — pure scheduling/intent logic lives in Core, actual AppIntent protocol conformance deferred to app target creation",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:46:12.465103-05:00",
+      "updated_at": "2026-02-05T22:46:12.465103-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":90}"
     }
   ],
   "edges": [
@@ -1211,6 +1277,83 @@
       "weight": 1.0,
       "rationale": "AT Protocol implementation complete",
       "created_at": "2026-02-05T22:43:41.608001-05:00"
+    },
+    {
+      "id": 85,
+      "from_node_id": 59,
+      "to_node_id": 60,
+      "from_change_id": "a5ec13f9-176a-42c8-8976-bb1c9bd79334",
+      "to_change_id": "4dcaa352-edb0-4892-8858-765819d60e6b",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 4 follows Phase 3 completion",
+      "created_at": "2026-02-05T22:44:24.437946-05:00"
+    },
+    {
+      "id": 86,
+      "from_node_id": 60,
+      "to_node_id": 61,
+      "from_change_id": "4dcaa352-edb0-4892-8858-765819d60e6b",
+      "to_change_id": "8ba11d2a-6c15-41ea-8ba4-b51ec704b4c8",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 4 scheduling implementation",
+      "created_at": "2026-02-05T22:46:17.181872-05:00"
+    },
+    {
+      "id": 87,
+      "from_node_id": 60,
+      "to_node_id": 62,
+      "from_change_id": "4dcaa352-edb0-4892-8858-765819d60e6b",
+      "to_change_id": "1ee40dab-1762-4336-9b3f-bbbb168ff12f",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 4 intent/notification implementation",
+      "created_at": "2026-02-05T22:46:17.188911-05:00"
+    },
+    {
+      "id": 88,
+      "from_node_id": 61,
+      "to_node_id": 63,
+      "from_change_id": "8ba11d2a-6c15-41ea-8ba4-b51ec704b4c8",
+      "to_change_id": "b389bd55-5201-439b-b12c-d38dcd510074",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests for scheduling functions",
+      "created_at": "2026-02-05T22:46:17.194784-05:00"
+    },
+    {
+      "id": 89,
+      "from_node_id": 62,
+      "to_node_id": 63,
+      "from_change_id": "1ee40dab-1762-4336-9b3f-bbbb168ff12f",
+      "to_change_id": "b389bd55-5201-439b-b12c-d38dcd510074",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests for intent responses",
+      "created_at": "2026-02-05T22:46:17.200255-05:00"
+    },
+    {
+      "id": 90,
+      "from_node_id": 63,
+      "to_node_id": 64,
+      "from_change_id": "b389bd55-5201-439b-b12c-d38dcd510074",
+      "to_change_id": "a40d18b0-05c6-4020-b181-c01060298ce3",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Test results",
+      "created_at": "2026-02-05T22:46:17.205368-05:00"
+    },
+    {
+      "id": 91,
+      "from_node_id": 60,
+      "to_node_id": 65,
+      "from_change_id": "4dcaa352-edb0-4892-8858-765819d60e6b",
+      "to_change_id": "25e3895f-bba1-4d5c-92a8-2a1b37e79e02",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Architecture observation",
+      "created_at": "2026-02-05T22:46:17.210427-05:00"
     }
   ]
 }

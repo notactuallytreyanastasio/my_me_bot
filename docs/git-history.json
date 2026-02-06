@@ -1,19 +1,27 @@
 [
   {
+    "hash": "5e83f55fd0ecdbe603d692ff5a19eab7e6d9e43e",
+    "short_hash": "5e83f55",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:45:57-05:00",
+    "message": "feat: add scheduling logic, intent responses, and notifications\n\nPure scheduling functions:\n- ScheduleConfig: posts/day, time window, min interval, jitter\n- isWithinPostingWindow: checks current hour vs allowed range\n- hasMinimumInterval: enforces cooldown between posts\n- isUnderDailyLimit: rate limits posts per day\n- shouldGenerateNow: composes all constraints\n- nextPostTime: calculates next valid posting opportunity\n\nIntent response building:\n- IntentResponse: captures text, auto-post status, validation\n- buildIntentResponse: maps GenerationResult to intent output\n\nNotification content:\n- NotificationContent: title, body, category for local notifs\n- buildNotification: review vs auto-post mode messages\n- buildErrorNotification: failure notifications\n\n29 new tests across 8 suites. 151 tests total, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
+    "hash": "9af78fe1e4e7104ebc680415ebb52db09b8195c3",
+    "short_hash": "9af78fe",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:44:08-05:00",
+    "message": "Merge feature/device-integration: Phase 3 complete",
+    "files_changed": 0
+  },
+  {
     "hash": "c8c13204d9adb1b9cb024ba1c1c0709c69f0d5a2",
     "short_hash": "c8c1320",
     "author": "Robert Grayson",
     "date": "2026-02-05T22:43:34-05:00",
     "message": "feat: add AT Protocol request/response builders and real BlueskyClient\n\nPure functions (functional core):\n- buildCreateSessionRequest, buildCreatePostRequest,\n  buildFetchPostsRequest — construct URLRequests from values\n- parseSessionResponse, parseCreatePostResponse,\n  parseFetchPostsResponse — parse API responses into types\n- adapterPath(for:in:) — LoRA adapter file path builder\n- ATProtoCredentials, ATProtoSession, ATProtoError types\n\nImperative shell:\n- ATProtoBlueskyClient — real BlueskyClient using URLSession,\n  delegates to pure request builders and response parsers\n- Static login() factory for session creation\n\n30 new tests across 10 suites. 122 tests total, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
     "files_changed": 5
-  },
-  {
-    "hash": "7c968cfee33b78aab2a7ab749bb27c3a7cf5eb53",
-    "short_hash": "7c968cf",
-    "author": "Robert Grayson",
-    "date": "2026-02-05T22:38:40-05:00",
-    "message": "docs: update story with Phase 3 and composition testing narrative\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
-    "files_changed": 1
   },
   {
     "hash": "1824e7244241bbef8bc8b6eb99c173fd88c925c1",

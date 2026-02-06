@@ -166,6 +166,60 @@ All Phase 3 goals met:
 - Real AT Protocol client (login, fetch posts, create posts)
 - Thorough testing including composition tests
 
+### Phase 3 Merged to Main
+
+Phase 3 merged from `feature/device-integration` to `main`. 122 tests pass.
+
+### Phase 4: Scheduling (In Progress)
+
+Working on `feature/scheduling`. The goal: enable automated post generation on a schedule, triggered via iOS Shortcuts + App Intents framework.
+
+#### Architecture Decision: Where Does the Intent Live?
+
+The App Intents framework (`AppIntent` protocol) requires an iOS/macOS app target — it can't live in an SPM library. But following our "functional core, imperative shell" pattern, all the interesting logic CAN live in `MyMeBotCore`:
+
+- **Scheduling constraints** (pure functions) — when to post, rate limiting, time windows
+- **Intent response building** (pure functions) — mapping generation results to user-facing responses
+- **Notification content** (pure functions) — titles, bodies, categories for local notifications
+
+The actual `GenerateBlueskyPostIntent: AppIntent` conformance will be thin glue in the app target, calling into these pure functions. This means we can test 100% of the scheduling brain without needing a simulator.
+
+#### What We Built
+
+**Scheduling constraints (all pure, composable):**
+- `ScheduleConfig` — configurable: posts per day (default 3), earliest/latest hour (9–22), minimum interval (2 hours), jitter (30 min)
+- `isWithinPostingWindow(date:config:)` — checks if current time is within the allowed posting hours
+- `hasMinimumInterval(since:now:config:)` — enforces cooldown between posts (prevents spam)
+- `isUnderDailyLimit(postsToday:config:)` — rate limits posts per day
+- `shouldGenerateNow(date:lastPostDate:postsToday:config:)` — composes ALL constraints into a single go/no-go decision
+- `nextPostTime(after:config:)` — calculates when the next post opportunity is (or nil if done for the day)
+
+**Intent response building:**
+- `IntentResponse` — captures: text, wasAutoPosted flag, validation status, optional PostRef
+- `buildIntentResponse(result:postRef:)` — maps a `GenerationResult` + optional `PostRef` to an intent response. Logic: only marks as auto-posted if `shouldPost` was true AND posting actually succeeded (postRef != nil)
+
+**Notification content:**
+- `NotificationContent` — title, body, category for local notifications
+- `buildNotification(for:mode:)` — review mode: "New post ready for review" + preview. Auto mode: "Post published" + preview. Both truncate to 100 chars.
+- `buildErrorNotification(error:)` — "Post generation failed" with error details
+
+**Test coverage:**
+- `ScheduleConfigTests` — default values, custom config
+- `PostingWindowTests` — within window, before/after, exact boundaries
+- `MinimumIntervalTests` — no previous, too recent, old enough, exact boundary
+- `DailyLimitTests` — under, at, over limit
+- `ShouldGenerateNowTests` — all constraints met, outside window, too recent, limit reached
+- `NextPostTimeTests` — after interval, past window, would-be-past
+- `IntentResponseBuilderTests` — auto-posted, review mode, failed auto-post, validation preservation
+- `NotificationContentTests` — review/auto modes, truncation, error notifications
+
+**151 tests across 44 suites** — 29 new tests for Phase 4.
+
 ### What's Next
 
-Merge Phase 3 to main, then Phase 4: scheduling via Shortcuts + App Intents.
+The pure scheduling core is complete. Remaining work:
+1. Create an iOS app target in the Xcode project
+2. Add `GenerateBlueskyPostIntent: AppIntent` conformance (thin shell calling Core functions)
+3. Register with Shortcuts app
+4. Handle background execution constraints
+5. Wire up real `LlamaCppEngine` + `ATProtoBlueskyClient` in the app target
