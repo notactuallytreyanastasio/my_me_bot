@@ -148,15 +148,27 @@ struct PostCleaningTests {
 
 @Suite("Training Pair Formatting Tests")
 struct TrainingPairFormattingTests {
-    @Test("Formats post as training pair")
+    @Test("Formats post as training pair with default prompt")
     func formatsCorrectly() {
         let post = CleanedPost(
             text: "My original post text",
             createdAt: Date()
         )
-        let pair = formatAsTrainingPair(post)
+        let pair = formatAsTrainingPair(post, index: 0)
         #expect(pair.completion == "My original post text")
-        #expect(pair.prompt.contains("style"))
+        #expect(pair.prompt == trainingPrompts[0])
+    }
+
+    @Test("Varied prompts cycle through list")
+    func variedPrompts() {
+        let post = CleanedPost(text: "Test post", createdAt: Date())
+        let promptCount = trainingPrompts.count
+        for idx in 0 ..< promptCount {
+            let pair = formatAsTrainingPair(post, index: idx)
+            #expect(pair.prompt == trainingPrompts[idx])
+        }
+        let wrappedPair = formatAsTrainingPair(post, index: promptCount)
+        #expect(wrappedPair.prompt == trainingPrompts[0])
     }
 }
 
