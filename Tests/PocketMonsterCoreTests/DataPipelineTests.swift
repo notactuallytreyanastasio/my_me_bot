@@ -6,7 +6,7 @@ import Testing
 struct BlueskyExportParsingTests {
     @Test("Parses valid Bluesky export")
     func parsesValidExport() throws {
-        let json = """
+        let json = Data("""
         {
             "posts": [
                 {
@@ -21,7 +21,7 @@ struct BlueskyExportParsingTests {
                 }
             ]
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         let posts = try parseBlueskyExport(json: json)
         #expect(posts.count == 2)
@@ -32,7 +32,7 @@ struct BlueskyExportParsingTests {
 
     @Test("Marks reposts correctly")
     func marksReposts() throws {
-        let json = """
+        let json = Data("""
         {
             "posts": [
                 {
@@ -42,7 +42,7 @@ struct BlueskyExportParsingTests {
                 }
             ]
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         let posts = try parseBlueskyExport(json: json)
         #expect(posts[0].isRepost == true)
@@ -50,7 +50,7 @@ struct BlueskyExportParsingTests {
 
     @Test("Throws on invalid JSON")
     func throwsOnInvalidJSON() {
-        let json = "not json".data(using: .utf8)!
+        let json = Data("not json".utf8)
         #expect(throws: (any Error).self) {
             try parseBlueskyExport(json: json)
         }
@@ -61,7 +61,7 @@ struct BlueskyExportParsingTests {
 struct TwitterArchiveParsingTests {
     @Test("Parses valid Twitter archive")
     func parsesValidArchive() throws {
-        let json = """
+        let json = Data("""
         {
             "tweets": [
                 {
@@ -74,7 +74,7 @@ struct TwitterArchiveParsingTests {
                 }
             ]
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         let posts = try parseTwitterArchive(json: json)
         #expect(posts.count == 2)
@@ -84,7 +84,7 @@ struct TwitterArchiveParsingTests {
 
     @Test("Detects retweets by RT prefix")
     func detectsRetweets() throws {
-        let json = """
+        let json = Data("""
         {
             "tweets": [
                 {
@@ -93,7 +93,7 @@ struct TwitterArchiveParsingTests {
                 }
             ]
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         let posts = try parseTwitterArchive(json: json)
         #expect(posts[0].isRepost == true)
@@ -112,7 +112,11 @@ struct PostCleaningTests {
 
     @Test("Reposts are filtered out")
     func repostsFiltered() {
-        let post = RawPost(text: "RT @someone: their post", createdAt: Date(), isRepost: true)
+        let post = RawPost(
+            text: "RT @someone: their post",
+            createdAt: Date(),
+            isRepost: true
+        )
         #expect(cleanPost(post) == nil)
     }
 
@@ -146,7 +150,10 @@ struct PostCleaningTests {
 struct TrainingPairFormattingTests {
     @Test("Formats post as training pair")
     func formatsCorrectly() {
-        let post = CleanedPost(text: "My original post text", createdAt: Date())
+        let post = CleanedPost(
+            text: "My original post text",
+            createdAt: Date()
+        )
         let pair = formatAsTrainingPair(post)
         #expect(pair.completion == "My original post text")
         #expect(pair.prompt.contains("style"))
@@ -194,7 +201,7 @@ struct DatasetSplitTests {
         let (train, eval) = splitDataset(pairs)
         let trainSet = Set(train.map(\.prompt))
         let evalSet = Set(eval.map(\.prompt))
-        #expect(trainSet.intersection(evalSet).isEmpty)
+        #expect(trainSet.isDisjoint(with: evalSet))
     }
 }
 

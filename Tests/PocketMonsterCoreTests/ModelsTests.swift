@@ -53,14 +53,16 @@ struct PostSettingsTests {
 
 @Suite("PostValidation Tests")
 struct PostValidationTests {
-    @Test("Valid posts pass validation")
+    @Test("Valid enum case is equal to another valid case")
     func validPost() {
-        #expect(PostValidation.valid == PostValidation.valid)
+        let result: PostValidation = .valid
+        #expect(result == .valid)
     }
 
     @Test("Too long posts report character count and limit")
     func tooLongPost() {
         let validation = PostValidation.tooLong(characterCount: 350, limit: 300)
-        #expect(validation == PostValidation.tooLong(characterCount: 350, limit: 300))
+        let expected: PostValidation = .tooLong(characterCount: 350, limit: 300)
+        #expect(validation == expected)
     }
 }
