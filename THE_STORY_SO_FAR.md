@@ -110,6 +110,35 @@ Built and committed:
 8. **Full pipeline** — `prepareTrainingData()` takes raw posts through cleaning, formatting, and splitting
 9. **65 tests across 19 suites** — 20 new tests for Phase 2, split into TrainingPipelineTests.swift
 
+### Phase 2: Complete
+
+Merged `feature/lora-training` to main. Full training data pipeline with ChatML export.
+
+### Phase 3: On-Device Integration (In Progress)
+
+Working on `feature/device-integration`. Building the glue between inference, post processing, and the Bluesky API.
+
+Built and committed:
+1. **Qwen3 thinking tag stripper** — `stripThinkingTags()` removes `<think>...</think>` reasoning blocks from model output using NSRegularExpression
+2. **GenerationRequest builder** — `buildGenerationRequest()` composes user profile, config, recent posts, and topic into a ready-to-fire inference request
+3. **ATProtoRecord builder** — `buildPostRecord()` creates AT Protocol records with ISO 8601 timestamps
+4. **End-to-end pipeline** — `processLLMOutput()` chains: strip thinking → clean → truncate → validate → build AT record → auto-post decision
+5. **80 tests across 23 suites** — 15 new tests including full mock engine pipeline test
+
+### Composition Testing (Functional Core Audit)
+
+After Phase 3 implementation, we audited test coverage against the "functional core, imperative shell" principle. The question: are we testing how pure functions compose, not just how they work in isolation?
+
+Gaps found and filled:
+- **processGeneratedPost composition** — truncate→validate chain wasn't tested directly
+- **selectTrainingPrompt** — deterministic prompt cycling wasn't tested
+- **Full pipeline chain** — raw posts → ChatML JSONL never verified end-to-end
+- **Edge cases** — empty pipeline input, special characters in JSONL, all-posts-filtered
+
+The composition tests caught a real bug: `splitDataset` crashed on empty input. When all posts are filtered out, `max(1, 0)` forced `evalCount = 1`, making `trainCount = -1`, and `prefix(-1)` crashed with a fatal error. Fixed with an early return guard.
+
+**92 tests across 26 suites** — all passing. The functional core is now thoroughly verified both in isolation and in composition.
+
 ### What's Next
 
-Merge Phase 2 to main. Continue with Phase 3: on-device LoRA adapter loading + real AT Protocol Bluesky client.
+Complete Phase 3 remaining work (real AT Protocol client, adapter loading integration), merge to main, then Phase 4: scheduling via Shortcuts + App Intents.
