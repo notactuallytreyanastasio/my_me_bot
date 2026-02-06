@@ -1,12 +1,12 @@
 --indent 4
 --indentcase false
---linebreak lf
+--linebreaks lf
 --maxwidth 120
 --trimwhitespace always
 --wraparguments before-first
 --wrapcollections before-first
 --wrapparameters before-first
---wrapternarytoperands before-operators
+--wrapternary before-operators
 --stripunusedargs closure-only
 --self init-only
 --semicolons never
