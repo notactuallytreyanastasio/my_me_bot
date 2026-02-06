@@ -1649,6 +1649,94 @@
       "created_at": "2026-02-06T12:27:50.056751-05:00",
       "updated_at": "2026-02-06T12:28:12.629666-05:00",
       "metadata_json": "{\"branch\":\"main\",\"confidence\":100}"
+    },
+    {
+      "id": 155,
+      "change_id": "05b111da-16e9-4d4f-bfc0-0b5d2e64620f",
+      "node_type": "goal",
+      "title": "Chat UX fixes and post history database",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:32.968246-05:00",
+      "updated_at": "2026-02-06T12:34:32.968246-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":90,\"prompt\":\"lets also fix how you cant exit out of the chat interface to go back to menu, let the keyboard go away in chat, and make a saved log in a db of all the generated posts and you can mark them as good or not good posts\"}"
+    },
+    {
+      "id": 156,
+      "change_id": "8087307e-4f53-48d0-9465-39e11dcf5793",
+      "node_type": "action",
+      "title": "Add keyboard dismissal to ChatView",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:39.832-05:00",
+      "updated_at": "2026-02-06T12:34:39.832-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95,\"files\":[\"App/Views/ChatView.swift\"]}"
+    },
+    {
+      "id": 157,
+      "change_id": "4974baa1-c0cb-451b-96de-e183483306af",
+      "node_type": "action",
+      "title": "Add keyboard Done button toolbar to ChatView",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:39.845735-05:00",
+      "updated_at": "2026-02-06T12:34:39.845735-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95,\"files\":[\"App/Views/ChatView.swift\"]}"
+    },
+    {
+      "id": 158,
+      "change_id": "2b71252f-94ab-44e1-a7a8-c20e4db7dfc2",
+      "node_type": "action",
+      "title": "Create SavedPost SwiftData model",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:39.858374-05:00",
+      "updated_at": "2026-02-06T12:34:39.858374-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95,\"files\":[\"App/Models/SavedPost.swift\"]}"
+    },
+    {
+      "id": 159,
+      "change_id": "90f24ff5-9022-4011-a4a2-5974ba438b85",
+      "node_type": "action",
+      "title": "Add modelContainer to app entry point",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:39.870110-05:00",
+      "updated_at": "2026-02-06T12:34:39.870110-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95,\"files\":[\"App/MyMeBotApp.swift\"]}"
+    },
+    {
+      "id": 160,
+      "change_id": "b023e5be-2eaf-40bd-9308-f929209d10e8",
+      "node_type": "action",
+      "title": "Create PostHistoryView with rating buttons",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:39.880005-05:00",
+      "updated_at": "2026-02-06T12:34:39.880005-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95,\"files\":[\"App/Views/PostHistoryView.swift\"]}"
+    },
+    {
+      "id": 161,
+      "change_id": "2d75f22e-09bd-4abe-8611-100f1b4e2f99",
+      "node_type": "action",
+      "title": "Add save button and history link to GeneratePostView",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:39.888993-05:00",
+      "updated_at": "2026-02-06T12:34:39.888993-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95,\"files\":[\"App/Views/GeneratePostView.swift\"]}"
+    },
+    {
+      "id": 162,
+      "change_id": "9b4933a0-eb93-4dde-9959-5d5c8116a1ef",
+      "node_type": "outcome",
+      "title": "189 tests pass, 0 lint violations",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-06T12:34:39.899263-05:00",
+      "updated_at": "2026-02-06T12:34:39.899263-05:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -3378,6 +3466,138 @@
       "weight": 1.0,
       "rationale": "tests updated",
       "created_at": "2026-02-06T12:28:08.217467-05:00"
+    },
+    {
+      "id": 187,
+      "from_node_id": 155,
+      "to_node_id": 156,
+      "from_change_id": "05b111da-16e9-4d4f-bfc0-0b5d2e64620f",
+      "to_change_id": "8087307e-4f53-48d0-9465-39e11dcf5793",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Keyboard fix for chat exit",
+      "created_at": "2026-02-06T12:34:46.225211-05:00"
+    },
+    {
+      "id": 188,
+      "from_node_id": 155,
+      "to_node_id": 157,
+      "from_change_id": "05b111da-16e9-4d4f-bfc0-0b5d2e64620f",
+      "to_change_id": "4974baa1-c0cb-451b-96de-e183483306af",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Keyboard toolbar button",
+      "created_at": "2026-02-06T12:34:46.233709-05:00"
+    },
+    {
+      "id": 189,
+      "from_node_id": 155,
+      "to_node_id": 158,
+      "from_change_id": "05b111da-16e9-4d4f-bfc0-0b5d2e64620f",
+      "to_change_id": "2b71252f-94ab-44e1-a7a8-c20e4db7dfc2",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Post history storage",
+      "created_at": "2026-02-06T12:34:46.241328-05:00"
+    },
+    {
+      "id": 190,
+      "from_node_id": 155,
+      "to_node_id": 159,
+      "from_change_id": "05b111da-16e9-4d4f-bfc0-0b5d2e64620f",
+      "to_change_id": "90f24ff5-9022-4011-a4a2-5974ba438b85",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "SwiftData container setup",
+      "created_at": "2026-02-06T12:34:46.248611-05:00"
+    },
+    {
+      "id": 191,
+      "from_node_id": 155,
+      "to_node_id": 160,
+      "from_change_id": "05b111da-16e9-4d4f-bfc0-0b5d2e64620f",
+      "to_change_id": "b023e5be-2eaf-40bd-9308-f929209d10e8",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Post history UI with ratings",
+      "created_at": "2026-02-06T12:34:46.254818-05:00"
+    },
+    {
+      "id": 192,
+      "from_node_id": 155,
+      "to_node_id": 161,
+      "from_change_id": "05b111da-16e9-4d4f-bfc0-0b5d2e64620f",
+      "to_change_id": "2d75f22e-09bd-4abe-8611-100f1b4e2f99",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Save and history access from post generation",
+      "created_at": "2026-02-06T12:34:46.260841-05:00"
+    },
+    {
+      "id": 193,
+      "from_node_id": 156,
+      "to_node_id": 162,
+      "from_change_id": "8087307e-4f53-48d0-9465-39e11dcf5793",
+      "to_change_id": "9b4933a0-eb93-4dde-9959-5d5c8116a1ef",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests pass",
+      "created_at": "2026-02-06T12:34:46.266781-05:00"
+    },
+    {
+      "id": 194,
+      "from_node_id": 157,
+      "to_node_id": 162,
+      "from_change_id": "4974baa1-c0cb-451b-96de-e183483306af",
+      "to_change_id": "9b4933a0-eb93-4dde-9959-5d5c8116a1ef",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests pass",
+      "created_at": "2026-02-06T12:34:46.271970-05:00"
+    },
+    {
+      "id": 195,
+      "from_node_id": 158,
+      "to_node_id": 162,
+      "from_change_id": "2b71252f-94ab-44e1-a7a8-c20e4db7dfc2",
+      "to_change_id": "9b4933a0-eb93-4dde-9959-5d5c8116a1ef",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests pass",
+      "created_at": "2026-02-06T12:34:46.277089-05:00"
+    },
+    {
+      "id": 196,
+      "from_node_id": 159,
+      "to_node_id": 162,
+      "from_change_id": "90f24ff5-9022-4011-a4a2-5974ba438b85",
+      "to_change_id": "9b4933a0-eb93-4dde-9959-5d5c8116a1ef",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests pass",
+      "created_at": "2026-02-06T12:34:46.282236-05:00"
+    },
+    {
+      "id": 197,
+      "from_node_id": 160,
+      "to_node_id": 162,
+      "from_change_id": "b023e5be-2eaf-40bd-9308-f929209d10e8",
+      "to_change_id": "9b4933a0-eb93-4dde-9959-5d5c8116a1ef",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests pass",
+      "created_at": "2026-02-06T12:34:46.286800-05:00"
+    },
+    {
+      "id": 198,
+      "from_node_id": 161,
+      "to_node_id": 162,
+      "from_change_id": "2d75f22e-09bd-4abe-8611-100f1b4e2f99",
+      "to_change_id": "9b4933a0-eb93-4dde-9959-5d5c8116a1ef",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Tests pass",
+      "created_at": "2026-02-06T12:34:46.291527-05:00"
     }
   ]
 }

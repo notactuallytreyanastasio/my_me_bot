@@ -12,6 +12,15 @@ struct ChatView: View {
         }
         .navigationTitle("Chat")
         .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    UIApplication.shared.sendAction(
+                        #selector(UIResponder.resignFirstResponder),
+                        to: nil, from: nil, for: nil
+                    )
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Clear") {
                     viewModel.clearChat()
@@ -25,6 +34,13 @@ struct ChatView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 messageContent
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onTapGesture {
+                UIApplication.shared.sendAction(
+                    #selector(UIResponder.resignFirstResponder),
+                    to: nil, from: nil, for: nil
+                )
             }
             .onChange(of: viewModel.messages.count) {
                 withAnimation {

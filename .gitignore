@@ -10,6 +10,9 @@ Package.resolved
 *.xcodeproj/xcuserdata/
 *.xcworkspace/xcuserdata/
 DerivedData/
+
+# Frameworks (xcframework binaries too large for git)
+Frameworks/
 *.hmap
 *.ipa
 *.dSYM.zip

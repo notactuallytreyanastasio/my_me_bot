@@ -1,9 +1,12 @@
 import MyMeBotCore
+import SwiftData
 import SwiftUI
 
 struct GeneratePostView: View {
     @Bindable var viewModel: PostGenerationViewModel
+    @Environment(\.modelContext) private var modelContext
     @State private var topic = ""
+    @State private var savedConfirmation = false
 
     var body: some View {
         ScrollView {
@@ -14,7 +17,17 @@ struct GeneratePostView: View {
             }
             .padding()
         }
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Generate Post")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    PostHistoryView()
+                } label: {
+                    Label("History", systemImage: "clock.arrow.circlepath")
+                }
+            }
+        }
     }
 
     private var topicField: some View {
@@ -34,6 +47,7 @@ struct GeneratePostView: View {
 
     private var generateButton: some View {
         Button {
+            savedConfirmation = false
             Task {
                 await viewModel.generatePost(
                     topic: topic.isEmpty ? nil : topic
@@ -94,9 +108,36 @@ struct GeneratePostView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Button {
+                savePost(post)
+            } label: {
+                Label(
+                    savedConfirmation ? "Saved" : "Save to History",
+                    systemImage: savedConfirmation
+                        ? "checkmark.circle.fill"
+                        : "square.and.arrow.down"
+                )
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(savedConfirmation)
         }
         .padding()
         .background(.fill.quaternary, in: .rect(cornerRadius: 12))
+    }
+
+    private func savePost(_ post: ProcessedPost) {
+        let saved = SavedPost(
+            text: post.text,
+            topic: topic.isEmpty ? nil : topic,
+            generatedAt: post.generatedAt
+        )
+        modelContext.insert(saved)
+        savedConfirmation = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            savedConfirmation = false
+        }
     }
 
     private func validationBadge(

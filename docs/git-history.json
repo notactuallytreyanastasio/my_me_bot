@@ -1,11 +1,11 @@
 [
   {
-    "hash": "d7c1f66f7404245fc0b5d995a3addf17e64699ff",
-    "short_hash": "d7c1f66",
+    "hash": "56ddac8c4ffbf6b0d3db5877c3cd5a35444fdccc",
+    "short_hash": "56ddac8",
     "author": "Robert Grayson",
-    "date": "2026-02-05T23:16:48-05:00",
-    "message": "feat: add LoRA toggle, post generation, and training data import\n\nLoRA adapter support:\n- ModelManager: loadAdapter/unloadAdapter with state tracking\n- SettingsView: adapter on/off toggle, file picker for .gguf files\n- Model info display (name, size, status)\n\nPost generation (display only):\n- PostGenerationViewModel: generates post via model, runs through\n  processLLMOutput pipeline (strip thinking → clean → truncate → validate)\n- GeneratePostView: optional topic input, generate button, post card\n  with character count and validation badge\n- No Bluesky posting — just local display\n\nTraining data import:\n- ImportViewModel: imports .gguf adapters and .jsonl training data,\n  validates ChatML format, copies to Documents directory\n- ImportDataView: file picker, status messages, imported files list\n  with delete support\n\nApp structure:\n- Tab bar with Chat, Post, Import, and Settings tabs\n- ContentView orchestrates download → load → tab view flow\n\n183 tests across 51 suites, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
-    "files_changed": 8
+    "date": "2026-02-05T23:17:03-05:00",
+    "message": "docs: sync deciduous graph with Phase 5 iOS app nodes\n\n8 new nodes: goal, 4 actions, 2 observations, 1 decision.\n77 nodes total, 77 edges.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 2
   },
   {
     "hash": "46e24f4a6188ed81c2e291a91f5404c7a4b91a3d",

@@ -2,11 +2,24 @@ import Foundation
 import llama
 import MyMeBotCore
 
-enum LlamaCppError: Error, Sendable {
+enum LlamaCppError: Error, LocalizedError, Sendable {
     case modelLoadFailed(path: String)
     case contextCreationFailed
     case tokenizationFailed
     case generationFailed(String)
+
+    var errorDescription: String? {
+        switch self {
+        case let .modelLoadFailed(path):
+            return "Failed to load model at: \(path)"
+        case .contextCreationFailed:
+            return "Failed to create llama context"
+        case .tokenizationFailed:
+            return "Tokenization failed"
+        case let .generationFailed(reason):
+            return "Generation failed: \(reason)"
+        }
+    }
 }
 
 final class LlamaCppEngine: @unchecked Sendable {
@@ -35,7 +48,7 @@ final class LlamaCppEngine: @unchecked Sendable {
         var ctxParams = llama_context_default_params()
         ctxParams.n_ctx = 512
         ctxParams.n_batch = 512
-        ctxParams.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED
+        ctxParams.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED
 
         guard let ctx = llama_init_from_model(loadedModel, ctxParams) else {
             print("[LLM] Failed to create context")
@@ -70,7 +83,11 @@ extension LlamaCppEngine {
         }
 
         // Clear KV cache so each generation starts fresh
-        let memory = llama_get_memory(context)
+        guard let memory = llama_get_memory(context) else {
+            throw LlamaCppError.generationFailed(
+                "Failed to get memory handle"
+            )
+        }
         llama_memory_clear(memory, true)
 
         print("[LLM] Tokenizing prompt (\(prompt.count) chars)")
@@ -100,7 +117,7 @@ extension LlamaCppEngine {
     }
 
     private func generateTokens(
-        sampler: OpaquePointer?,
+        sampler: UnsafeMutablePointer<llama_sampler>?,
         context: OpaquePointer,
         vocab: OpaquePointer,
         maxTokens: Int
@@ -137,7 +154,7 @@ extension LlamaCppEngine {
 
     private func buildSampler(
         config: InferenceConfig
-    ) -> OpaquePointer? {
+    ) -> UnsafeMutablePointer<llama_sampler>? {
         let sampler = llama_sampler_chain_init(
             llama_sampler_chain_default_params()
         )
