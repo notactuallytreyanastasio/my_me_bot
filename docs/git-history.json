@@ -1,19 +1,27 @@
 [
   {
+    "hash": "46e24f4a6188ed81c2e291a91f5404c7a4b91a3d",
+    "short_hash": "46e24f4",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T23:13:09-05:00",
+    "message": "feat: add model download service, chat interface, and wiring\n\nModel download (imperative shell):\n- ModelDownloadService: URLSessionDownloadTask with resume support\n- ModelDownloadView: progress bar, download/cancel/retry UI\n- Downloads Qwen3-4B Q4_K_M GGUF to Documents directory\n\nChat interface:\n- ModelManager: wraps LLMEngine protocol, MockLLMEngine for dev\n- ChatViewModel: manages conversation, formats ChatML, strips\n  thinking tags from responses\n- ChatView: message bubbles, input bar, auto-scroll, loading state\n\nApp wiring:\n- ContentView: download flow -> model loading -> chat view\n- MyMeBotApp: initializes services and passes to ContentView\n\nFix: use single authentic voice training prompt per user preference.\n\nXcode build succeeds (CODE_SIGNING_ALLOWED=NO).\n183 tests across 51 suites, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 8
+  },
+  {
+    "hash": "46e24f4a6188ed81c2e291a91f5404c7a4b91a3d",
+    "short_hash": "46e24f4",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T23:13:09-05:00",
+    "message": "feat: add model download service, chat interface, and wiring\n\nModel download (imperative shell):\n- ModelDownloadService: URLSessionDownloadTask with resume support\n- ModelDownloadView: progress bar, download/cancel/retry UI\n- Downloads Qwen3-4B Q4_K_M GGUF to Documents directory\n\nChat interface:\n- ModelManager: wraps LLMEngine protocol, MockLLMEngine for dev\n- ChatViewModel: manages conversation, formats ChatML, strips\n  thinking tags from responses\n- ChatView: message bubbles, input bar, auto-scroll, loading state\n\nApp wiring:\n- ContentView: download flow -> model loading -> chat view\n- MyMeBotApp: initializes services and passes to ContentView\n\nFix: use single authentic voice training prompt per user preference.\n\nXcode build succeeds (CODE_SIGNING_ALLOWED=NO).\n183 tests across 51 suites, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 8
+  },
+  {
     "hash": "5e83f55fd0ecdbe603d692ff5a19eab7e6d9e43e",
     "short_hash": "5e83f55",
     "author": "Robert Grayson",
     "date": "2026-02-05T22:45:57-05:00",
     "message": "feat: add scheduling logic, intent responses, and notifications\n\nPure scheduling functions:\n- ScheduleConfig: posts/day, time window, min interval, jitter\n- isWithinPostingWindow: checks current hour vs allowed range\n- hasMinimumInterval: enforces cooldown between posts\n- isUnderDailyLimit: rate limits posts per day\n- shouldGenerateNow: composes all constraints\n- nextPostTime: calculates next valid posting opportunity\n\nIntent response building:\n- IntentResponse: captures text, auto-post status, validation\n- buildIntentResponse: maps GenerationResult to intent output\n\nNotification content:\n- NotificationContent: title, body, category for local notifs\n- buildNotification: review vs auto-post mode messages\n- buildErrorNotification: failure notifications\n\n29 new tests across 8 suites. 151 tests total, all passing.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
     "files_changed": 3
-  },
-  {
-    "hash": "9af78fe1e4e7104ebc680415ebb52db09b8195c3",
-    "short_hash": "9af78fe",
-    "author": "Robert Grayson",
-    "date": "2026-02-05T22:44:08-05:00",
-    "message": "Merge feature/device-integration: Phase 3 complete",
-    "files_changed": 0
   },
   {
     "hash": "c8c13204d9adb1b9cb024ba1c1c0709c69f0d5a2",

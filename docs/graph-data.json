@@ -670,6 +670,182 @@
       "created_at": "2026-02-05T22:46:12.465103-05:00",
       "updated_at": "2026-02-05T22:46:12.465103-05:00",
       "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":90}"
+    },
+    {
+      "id": 66,
+      "change_id": "08c3190e-9210-4fb6-b01e-7c5a249d991a",
+      "node_type": "goal",
+      "title": "Phase 5: Build iOS app — chat UI with Qwen3-4B, on-demand GGUF model download, LoRA adapter toggle, Bluesky post generation in trained voice, custom training data import (JSONL or LoRA adapter)",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:01.981512-05:00",
+      "updated_at": "2026-02-05T22:54:01.981512-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":85,\"prompt\":\"You need to add detailed deciduous decision graph logging for the MyMeBot project. We are now planning Phase 5 — building an actual iOS app. The work done so far:\\n\\nPhase 0: Quality infra (SwiftLint, SwiftFormat, pre-commit hooks, 45 tests)\\nPhase 1: Model setup (llama.cpp via mattt/llama.swift, LlamaCppEngine with tokenize/sample/generate, LoRA adapter loading)\\nPhase 2: LoRA training pipeline (ChatML export, varied prompts, URL filtering, BlueskyClient protocol, prepareTrainingData)\\nPhase 3: Device integration (thinking tag stripping, GenerationRequest, ATProtoRecord, processLLMOutput end-to-end, real ATProtoBlueskyClient with pure request builders/parsers, composition tests that caught splitDataset crash)\\nPhase 4: Scheduling (ScheduleConfig, posting window/interval/limit checks, shouldGenerateNow, IntentResponse, NotificationContent)\\n\\nNOW we're planning Phase 5: Build actual iOS app with:\\n1. Chat with the model as step 0\\n2. Download Qwen3-4B Q4_K_M GGUF (~2.5GB) on first run to Documents\\n3. Wire LoRA adapter loading (toggle on/off)\\n4. \\\"Generate post\\\" button for Bluesky posts in trained voice\\n5. Custom training data import (JSONL or trained LoRA adapter)\"}"
+    },
+    {
+      "id": 67,
+      "change_id": "86bece83-2ad4-4da6-8bbd-df8e3d6e8a4c",
+      "node_type": "option",
+      "title": "iOS app architecture options: pure SwiftUI with MVVM vs UIKit hybrid, URLSession background download vs on-demand streaming for 2.5GB model, Documents dir vs App Group container for LoRA adapter storage and sharing",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:11.224888-05:00",
+      "updated_at": "2026-02-05T22:54:11.224888-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":80}"
+    },
+    {
+      "id": 68,
+      "change_id": "1e4e577d-469b-4b00-a379-c996c4de66f4",
+      "node_type": "decision",
+      "title": "Use pure SwiftUI with MVVM for chat UI and settings, URLSession background download task for Qwen3-4B GGUF (~2.5GB), Documents directory for model and LoRA adapter storage",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:18.599379-05:00",
+      "updated_at": "2026-02-05T22:54:18.599379-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":90}"
+    },
+    {
+      "id": 69,
+      "change_id": "c0183f61-cf5a-439a-a2ca-5852510e9ce1",
+      "node_type": "observation",
+      "title": "Qwen3-4B Q4_K_M GGUF is ~2.5GB, hosted at huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Q4_K_M.gguf — fits comfortably in iPhone 17 Pro ~8GB RAM with room for LoRA adapter and app overhead",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:27.252361-05:00",
+      "updated_at": "2026-02-05T22:54:27.252361-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":95}"
+    },
+    {
+      "id": 70,
+      "change_id": "e2863661-7037-4c2d-a9f8-283cc36abb8b",
+      "node_type": "observation",
+      "title": "LoRA adapters from twitter_finetune are MLX safetensors format (rank 8, scale 20.0, ~38MB) — need conversion to GGUF format via llama.cpp convert_lora_to_gguf.py for on-device iOS runtime loading with LlamaCppEngine",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:32.211121-05:00",
+      "updated_at": "2026-02-05T22:54:32.211121-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":90}"
+    },
+    {
+      "id": 71,
+      "change_id": "9a567495-d8f5-49d5-a192-e2e287941a5c",
+      "node_type": "observation",
+      "title": "Full pure function pipeline already exists in MyMeBotCore: buildGenerationRequest -> generate -> stripThinkingTags -> processGeneratedPost -> buildPostRecord -> shouldAutoPost. Chat UI just needs to call generate() directly and display streamed tokens. Post generation uses the full pipeline.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:37.910775-05:00",
+      "updated_at": "2026-02-05T22:54:37.910775-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":95}"
+    },
+    {
+      "id": 72,
+      "change_id": "9458107f-caef-4870-8263-3b45b6a7a0d3",
+      "node_type": "observation",
+      "title": "Qwen3 uses ChatML format (<|im_start|>user/assistant) with /no_think suffix to disable chain-of-thought reasoning. EOS token ID 151645 (<|im_end|>). bobby_posts inference config: temperature 0.95, top_p 0.9, max_tokens 280, repeat_penalty 1.1. These params produce natural-sounding posts.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:43.207348-05:00",
+      "updated_at": "2026-02-05T22:54:43.207348-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":95}"
+    },
+    {
+      "id": 73,
+      "change_id": "92563a24-16bd-4eb0-b87b-ef09b26d4f44",
+      "node_type": "action",
+      "title": "Planning iOS app architecture: SwiftUI ChatView with streaming token display, ModelDownloadManager with URLSession background tasks and progress tracking, LoRASettingsView with adapter toggle and file picker, PostGeneratorView wiring buildGenerationRequest through full pipeline",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:54:54.250984-05:00",
+      "updated_at": "2026-02-05T22:54:54.250984-05:00",
+      "metadata_json": "{\"branch\":\"feature/scheduling\",\"confidence\":85}"
+    },
+    {
+      "id": 74,
+      "change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "node_type": "goal",
+      "title": "Phase 5: iOS App with Chat Interface",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:38.059788-05:00",
+      "updated_at": "2026-02-05T23:13:38.059788-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\",\"commit\":\"46e24f4\",\"confidence\":90}"
+    },
+    {
+      "id": 75,
+      "change_id": "0a6bb91f-6082-45d0-bfd1-13aa4ee09c14",
+      "node_type": "action",
+      "title": "Project scaffolding with XcodeGen",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:40.060172-05:00",
+      "updated_at": "2026-02-05T23:13:40.060172-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\",\"commit\":\"46e24f4\",\"confidence\":95,\"files\":[\"project.yml\",\"App/MyMeBotApp.swift\",\"App/Info.plist\"]}"
+    },
+    {
+      "id": 76,
+      "change_id": "0820c75e-34ad-47ec-b065-d014ff260a08",
+      "node_type": "action",
+      "title": "ChatML formatting pure functions",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:41.387340-05:00",
+      "updated_at": "2026-02-05T23:13:41.387340-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\",\"commit\":\"46e24f4\",\"confidence\":95,\"files\":[\"Sources/MyMeBotCore/ChatFormatting.swift\",\"Tests/MyMeBotCoreTests/ChatFormattingTests.swift\"]}"
+    },
+    {
+      "id": 77,
+      "change_id": "1ee82168-d2a1-41ca-856e-d40cdb94c732",
+      "node_type": "action",
+      "title": "Model download types and pure functions",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:42.082106-05:00",
+      "updated_at": "2026-02-05T23:13:42.082106-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\",\"commit\":\"46e24f4\",\"confidence\":95,\"files\":[\"Sources/MyMeBotCore/ModelDownload.swift\",\"Tests/MyMeBotCoreTests/ModelDownloadTests.swift\"]}"
+    },
+    {
+      "id": 78,
+      "change_id": "1a9f8c1e-f6f9-4997-89dc-c638e8746917",
+      "node_type": "action",
+      "title": "Model download service and chat interface",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:42.668842-05:00",
+      "updated_at": "2026-02-05T23:13:42.668842-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\",\"commit\":\"46e24f4\",\"confidence\":90,\"files\":[\"App/Services/ModelDownloadService.swift\",\"App/Services/ModelManager.swift\",\"App/ViewModels/ChatViewModel.swift\",\"App/Views/ChatView.swift\",\"App/Views/ContentView.swift\",\"App/Views/ModelDownloadView.swift\"]}"
+    },
+    {
+      "id": 79,
+      "change_id": "6bc292b1-6657-4ae7-b32c-6a812b0a1ff5",
+      "node_type": "observation",
+      "title": "llama.swift xcframework has ios-arm64 only, no simulator support. Using MockLLMEngine for dev builds.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:43.240541-05:00",
+      "updated_at": "2026-02-05T23:13:43.240541-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\"}"
+    },
+    {
+      "id": 80,
+      "change_id": "b94dfc2e-ba90-4be8-bad3-632eaed9a23e",
+      "node_type": "observation",
+      "title": "XcodeGen local package reference works - project.yml references Package.swift as local package",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:44.768128-05:00",
+      "updated_at": "2026-02-05T23:13:44.768128-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\"}"
+    },
+    {
+      "id": 81,
+      "change_id": "688cfb6f-fa2b-4e29-ba94-e9f985ce8fd7",
+      "node_type": "decision",
+      "title": "Use MockLLMEngine for all builds initially, inject real LlamaCppEngine later",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T23:13:45.277870-05:00",
+      "updated_at": "2026-02-05T23:13:45.277870-05:00",
+      "metadata_json": "{\"branch\":\"feature/ios-app\",\"confidence\":85}"
     }
   ],
   "edges": [
@@ -1354,6 +1530,171 @@
       "weight": 1.0,
       "rationale": "Architecture observation",
       "created_at": "2026-02-05T22:46:17.210427-05:00"
+    },
+    {
+      "id": 92,
+      "from_node_id": 64,
+      "to_node_id": 66,
+      "from_change_id": "a40d18b0-05c6-4020-b181-c01060298ce3",
+      "to_change_id": "08c3190e-9210-4fb6-b01e-7c5a249d991a",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 4 scheduling complete with 151 tests — moving to Phase 5 iOS app build",
+      "created_at": "2026-02-05T22:54:06.293353-05:00"
+    },
+    {
+      "id": 93,
+      "from_node_id": 66,
+      "to_node_id": 67,
+      "from_change_id": "08c3190e-9210-4fb6-b01e-7c5a249d991a",
+      "to_change_id": "86bece83-2ad4-4da6-8bbd-df8e3d6e8a4c",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Exploring architecture options for Phase 5 iOS app",
+      "created_at": "2026-02-05T22:54:14.514611-05:00"
+    },
+    {
+      "id": 94,
+      "from_node_id": 67,
+      "to_node_id": 68,
+      "from_change_id": "86bece83-2ad4-4da6-8bbd-df8e3d6e8a4c",
+      "to_change_id": "1e4e577d-469b-4b00-a379-c996c4de66f4",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Chose pure SwiftUI + MVVM, background URLSession download, Documents dir — simplest path, no UIKit needed for chat/settings screens",
+      "created_at": "2026-02-05T22:54:22.600193-05:00"
+    },
+    {
+      "id": 95,
+      "from_node_id": 66,
+      "to_node_id": 69,
+      "from_change_id": "08c3190e-9210-4fb6-b01e-7c5a249d991a",
+      "to_change_id": "c0183f61-cf5a-439a-a2ca-5852510e9ce1",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Model size and download URL inform download manager design",
+      "created_at": "2026-02-05T22:54:49.194730-05:00"
+    },
+    {
+      "id": 96,
+      "from_node_id": 66,
+      "to_node_id": 70,
+      "from_change_id": "08c3190e-9210-4fb6-b01e-7c5a249d991a",
+      "to_change_id": "e2863661-7037-4c2d-a9f8-283cc36abb8b",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "LoRA format mismatch requires conversion step before iOS deployment",
+      "created_at": "2026-02-05T22:54:49.204762-05:00"
+    },
+    {
+      "id": 97,
+      "from_node_id": 66,
+      "to_node_id": 71,
+      "from_change_id": "08c3190e-9210-4fb6-b01e-7c5a249d991a",
+      "to_change_id": "9a567495-d8f5-49d5-a192-e2e287941a5c",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Existing pure function pipeline reduces Phase 5 scope — chat UI and post generation wire into existing code",
+      "created_at": "2026-02-05T22:54:49.213525-05:00"
+    },
+    {
+      "id": 98,
+      "from_node_id": 66,
+      "to_node_id": 72,
+      "from_change_id": "08c3190e-9210-4fb6-b01e-7c5a249d991a",
+      "to_change_id": "9458107f-caef-4870-8263-3b45b6a7a0d3",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Qwen3 ChatML format and inference params needed for chat UI and generate button implementation",
+      "created_at": "2026-02-05T22:54:49.221832-05:00"
+    },
+    {
+      "id": 99,
+      "from_node_id": 68,
+      "to_node_id": 73,
+      "from_change_id": "1e4e577d-469b-4b00-a379-c996c4de66f4",
+      "to_change_id": "92563a24-16bd-4eb0-b87b-ef09b26d4f44",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Architecture decision drives implementation planning — SwiftUI MVVM structure for all views",
+      "created_at": "2026-02-05T22:54:58.325201-05:00"
+    },
+    {
+      "id": 100,
+      "from_node_id": 74,
+      "to_node_id": 75,
+      "from_change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "to_change_id": "0a6bb91f-6082-45d0-bfd1-13aa4ee09c14",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Project scaffolding implements Phase 5 goal",
+      "created_at": "2026-02-05T23:13:49.942542-05:00"
+    },
+    {
+      "id": 101,
+      "from_node_id": 74,
+      "to_node_id": 76,
+      "from_change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "to_change_id": "0820c75e-34ad-47ec-b065-d014ff260a08",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "ChatML formatting implements Phase 5 goal",
+      "created_at": "2026-02-05T23:13:50.874194-05:00"
+    },
+    {
+      "id": 102,
+      "from_node_id": 74,
+      "to_node_id": 77,
+      "from_change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "to_change_id": "1ee82168-d2a1-41ca-856e-d40cdb94c732",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Model download types implement Phase 5 goal",
+      "created_at": "2026-02-05T23:13:51.387853-05:00"
+    },
+    {
+      "id": 103,
+      "from_node_id": 74,
+      "to_node_id": 78,
+      "from_change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "to_change_id": "1a9f8c1e-f6f9-4997-89dc-c638e8746917",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Model download service and chat UI implement Phase 5 goal",
+      "created_at": "2026-02-05T23:13:51.936324-05:00"
+    },
+    {
+      "id": 104,
+      "from_node_id": 74,
+      "to_node_id": 79,
+      "from_change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "to_change_id": "6bc292b1-6657-4ae7-b32c-6a812b0a1ff5",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "xcframework limitation discovered during Phase 5 implementation",
+      "created_at": "2026-02-05T23:13:53.071204-05:00"
+    },
+    {
+      "id": 105,
+      "from_node_id": 74,
+      "to_node_id": 80,
+      "from_change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "to_change_id": "b94dfc2e-ba90-4be8-bad3-632eaed9a23e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "XcodeGen local package approach discovered during Phase 5 scaffolding",
+      "created_at": "2026-02-05T23:13:53.725345-05:00"
+    },
+    {
+      "id": 106,
+      "from_node_id": 74,
+      "to_node_id": 81,
+      "from_change_id": "ead8c753-5730-4623-8ddd-5ce9c179a57e",
+      "to_change_id": "688cfb6f-fa2b-4e29-ba94-e9f985ce8fd7",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "MockLLMEngine decision driven by xcframework simulator limitation",
+      "created_at": "2026-02-05T23:13:54.243900-05:00"
     }
   ]
 }
