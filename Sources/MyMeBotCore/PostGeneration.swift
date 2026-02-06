@@ -81,7 +81,7 @@ public func truncateToBlueskyLimit(_ text: String) -> String {
 
     // Find last space to truncate at word boundary
     if let lastSpace = truncated.lastIndex(of: " ") {
-        return String(truncated[truncated.startIndex..<lastSpace]) + "\u{2026}"
+        return String(truncated[truncated.startIndex ..< lastSpace]) + "\u{2026}"
     }
 
     return truncated + "\u{2026}"

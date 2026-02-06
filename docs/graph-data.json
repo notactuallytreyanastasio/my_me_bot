@@ -417,6 +417,105 @@
       "created_at": "2026-02-05T22:00:22.030411-05:00",
       "updated_at": "2026-02-05T22:00:22.030411-05:00",
       "metadata_json": "{\"branch\":\"feature/model-setup\",\"confidence\":85}"
+    },
+    {
+      "id": 43,
+      "change_id": "87b781fe-0ea4-4c1a-8683-eca31896b6a9",
+      "node_type": "action",
+      "title": "Fix git author across all commits",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:09:06.264124-05:00",
+      "updated_at": "2026-02-05T22:09:06.264124-05:00",
+      "metadata_json": "{\"branch\":\"feature/model-setup\",\"commit\":\"HEAD~1\",\"confidence\":100}"
+    },
+    {
+      "id": 44,
+      "change_id": "deb8234e-0266-40e0-b9a2-ae426fb5b569",
+      "node_type": "action",
+      "title": "Commit LlamaCppEngine with lint/format fixes",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:09:06.276447-05:00",
+      "updated_at": "2026-02-05T22:09:06.276447-05:00",
+      "metadata_json": "{\"branch\":\"feature/model-setup\",\"commit\":\"HEAD~1\",\"confidence\":95}"
+    },
+    {
+      "id": 45,
+      "change_id": "be08e7cc-b8ab-4134-9a1b-df3126c1fa31",
+      "node_type": "outcome",
+      "title": "All commits rewritten with correct author: Robert Grayson",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:09:11.181902-05:00",
+      "updated_at": "2026-02-05T22:09:11.181902-05:00",
+      "metadata_json": "{\"branch\":\"feature/model-setup\",\"confidence\":100}"
+    },
+    {
+      "id": 46,
+      "change_id": "c58f65cc-8da6-4c44-90c9-cde5eaf889b6",
+      "node_type": "outcome",
+      "title": "LlamaCppEngine compiles, passes lint, 45 tests pass",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:09:11.204873-05:00",
+      "updated_at": "2026-02-05T22:09:11.204873-05:00",
+      "metadata_json": "{\"branch\":\"feature/model-setup\",\"confidence\":95}"
+    },
+    {
+      "id": 47,
+      "change_id": "2896c12d-bed6-4144-a3fd-a1e262208341",
+      "node_type": "observation",
+      "title": "Existing twitter_finetune project has full LoRA pipeline: 50k posts, Qwen3-8B-4bit, MLX training, Elixir inference (bobby_posts). Adapters are ~38MB, rank 8, scale 20.0. Key lesson: llama.cpp handles quantized inference natively unlike Elixir which needed custom EMLX NIFs.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:18:44.415021-05:00",
+      "updated_at": "2026-02-05T22:18:44.415021-05:00",
+      "metadata_json": "{\"branch\":\"feature/model-setup\",\"confidence\":95}"
+    },
+    {
+      "id": 48,
+      "change_id": "aa50553a-7e39-47e7-967d-27a9f9932911",
+      "node_type": "observation",
+      "title": "Training data is ChatML format with varied prompts and mask_prompt=true. v5 config (best): rank 8, scale 20.0, 25k iters, 1e-5 lr, 16/36 layers. Can reuse existing adapters if GGUF Qwen3 base matches. Training stays on Mac via mlx_lm.lora.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:18:49.105160-05:00",
+      "updated_at": "2026-02-05T22:18:49.105160-05:00",
+      "metadata_json": "{\"branch\":\"feature/model-setup\",\"confidence\":90}"
+    },
+    {
+      "id": 49,
+      "change_id": "0f3e7a00-ed9e-4329-be18-a4c1150663e1",
+      "node_type": "action",
+      "title": "Merge Phase 1 to main, begin Phase 2 on feature/lora-training",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:22:37.966832-05:00",
+      "updated_at": "2026-02-05T22:22:37.966832-05:00",
+      "metadata_json": "{\"branch\":\"feature/lora-training\",\"commit\":\"a6fb516\",\"confidence\":95}"
+    },
+    {
+      "id": 50,
+      "change_id": "40978713-1f24-4695-8b88-a4e71d3034da",
+      "node_type": "action",
+      "title": "Rename project from PocketMonster to MyMeBot",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:25:18.085206-05:00",
+      "updated_at": "2026-02-05T22:25:18.085206-05:00",
+      "metadata_json": "{\"branch\":\"feature/lora-training\",\"commit\":\"a6fb516\",\"confidence\":100}"
+    },
+    {
+      "id": 51,
+      "change_id": "2626627d-4f87-405b-a8a7-d546d864d529",
+      "node_type": "observation",
+      "title": "Project renamed to MyMeBot to avoid App Store trademark conflict with Pokemon. All modules: MyMeBotCore, MyMeBotInference, MyMeBotCoreTests.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-02-05T22:25:22.775528-05:00",
+      "updated_at": "2026-02-05T22:25:22.775528-05:00",
+      "metadata_json": "{\"branch\":\"feature/lora-training\",\"confidence\":100}"
     }
   ],
   "edges": [
@@ -848,6 +947,94 @@
       "weight": 1.0,
       "rationale": "Starting Phase 1 implementation on feature/model-setup",
       "created_at": "2026-02-05T22:00:22.036277-05:00"
+    },
+    {
+      "id": 69,
+      "from_node_id": 43,
+      "to_node_id": 45,
+      "from_change_id": "87b781fe-0ea4-4c1a-8683-eca31896b6a9",
+      "to_change_id": "be08e7cc-b8ab-4134-9a1b-df3126c1fa31",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Result of author fix",
+      "created_at": "2026-02-05T22:09:11.188826-05:00"
+    },
+    {
+      "id": 70,
+      "from_node_id": 42,
+      "to_node_id": 44,
+      "from_change_id": "0a48d784-5768-4ce4-b416-630b7738b512",
+      "to_change_id": "deb8234e-0266-40e0-b9a2-ae426fb5b569",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 1 implementation action",
+      "created_at": "2026-02-05T22:09:11.194882-05:00"
+    },
+    {
+      "id": 71,
+      "from_node_id": 44,
+      "to_node_id": 46,
+      "from_change_id": "deb8234e-0266-40e0-b9a2-ae426fb5b569",
+      "to_change_id": "c58f65cc-8da6-4c44-90c9-cde5eaf889b6",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Build verification",
+      "created_at": "2026-02-05T22:09:11.210626-05:00"
+    },
+    {
+      "id": 72,
+      "from_node_id": 37,
+      "to_node_id": 47,
+      "from_change_id": "2712fd67-25e9-46f0-925e-57f69a5116bd",
+      "to_change_id": "2896c12d-bed6-4144-a3fd-a1e262208341",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Reference implementation informs Phase 2 design",
+      "created_at": "2026-02-05T22:18:44.422165-05:00"
+    },
+    {
+      "id": 73,
+      "from_node_id": 47,
+      "to_node_id": 48,
+      "from_change_id": "2896c12d-bed6-4144-a3fd-a1e262208341",
+      "to_change_id": "aa50553a-7e39-47e7-967d-27a9f9932911",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Training config details",
+      "created_at": "2026-02-05T22:18:49.112437-05:00"
+    },
+    {
+      "id": 74,
+      "from_node_id": 42,
+      "to_node_id": 49,
+      "from_change_id": "0a48d784-5768-4ce4-b416-630b7738b512",
+      "to_change_id": "0f3e7a00-ed9e-4329-be18-a4c1150663e1",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Phase 1 complete, starting Phase 2",
+      "created_at": "2026-02-05T22:22:37.973199-05:00"
+    },
+    {
+      "id": 75,
+      "from_node_id": 49,
+      "to_node_id": 50,
+      "from_change_id": "0f3e7a00-ed9e-4329-be18-a4c1150663e1",
+      "to_change_id": "40978713-1f24-4695-8b88-a4e71d3034da",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Avoid App Store trademark conflict with Pokemon",
+      "created_at": "2026-02-05T22:25:18.091150-05:00"
+    },
+    {
+      "id": 76,
+      "from_node_id": 50,
+      "to_node_id": 51,
+      "from_change_id": "40978713-1f24-4695-8b88-a4e71d3034da",
+      "to_change_id": "2626627d-4f87-405b-a8a7-d546d864d529",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Rename outcome",
+      "created_at": "2026-02-05T22:25:22.782132-05:00"
     }
   ]
 }

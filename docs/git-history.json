@@ -1,5 +1,21 @@
 [
   {
+    "hash": "a6fb516d223912b3840d8fc431323470a1f95c87",
+    "short_hash": "a6fb516",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:09:35-05:00",
+    "message": "docs: update THE_STORY_SO_FAR.md with Phase 1 progress\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
+    "hash": "e02c7dab820753fd07a54012d5f789aca1385022",
+    "short_hash": "e02c7da",
+    "author": "Robert Grayson",
+    "date": "2026-02-05T22:09:01-05:00",
+    "message": "docs: update deciduous graph and add GitHub Pages workflows\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",
+    "files_changed": 4
+  },
+  {
     "hash": "b8fce841b9ac8c2855592e4667e2cfe256f7e7b4",
     "short_hash": "b8fce84",
     "author": "--replace-all",

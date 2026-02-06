@@ -1,6 +1,6 @@
 import Foundation
+@testable import MyMeBotCore
 import Testing
-@testable import PocketMonsterCore
 
 @Suite("Prompt Formatting Tests")
 struct PromptFormattingTests {
@@ -48,7 +48,7 @@ struct PromptFormattingTests {
 
     @Test("Prompt limits recent posts to 5")
     func limitsPosts() {
-        let posts = (1...10).map { "Post \($0)" }
+        let posts = (1 ... 10).map { "Post \($0)" }
         let result = formatBlueskyPrompt(
             userContext: "Test",
             recentPosts: posts,

@@ -1,5 +1,5 @@
+@testable import MyMeBotCore
 import Testing
-@testable import PocketMonsterCore
 
 @Suite("InferenceConfig Tests")
 struct InferenceConfigTests {

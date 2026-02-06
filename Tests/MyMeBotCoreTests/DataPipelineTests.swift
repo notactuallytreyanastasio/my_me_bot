@@ -1,6 +1,6 @@
 import Foundation
+@testable import MyMeBotCore
 import Testing
-@testable import PocketMonsterCore
 
 @Suite("Bluesky Export Parsing Tests")
 struct BlueskyExportParsingTests {
@@ -164,7 +164,7 @@ struct TrainingPairFormattingTests {
 struct DatasetSplitTests {
     @Test("Splits at default 10% eval ratio")
     func defaultSplit() {
-        let pairs = (0..<100).map {
+        let pairs = (0 ..< 100).map {
             TrainingPair(prompt: "p\($0)", completion: "c\($0)")
         }
         let (train, eval) = splitDataset(pairs)
@@ -185,7 +185,7 @@ struct DatasetSplitTests {
 
     @Test("Custom eval ratio")
     func customRatio() {
-        let pairs = (0..<100).map {
+        let pairs = (0 ..< 100).map {
             TrainingPair(prompt: "p\($0)", completion: "c\($0)")
         }
         let (train, eval) = splitDataset(pairs, evalRatio: 0.2)
@@ -195,7 +195,7 @@ struct DatasetSplitTests {
 
     @Test("Train and eval sets are disjoint")
     func disjoint() {
-        let pairs = (0..<50).map {
+        let pairs = (0 ..< 50).map {
             TrainingPair(prompt: "p\($0)", completion: "c\($0)")
         }
         let (train, eval) = splitDataset(pairs)

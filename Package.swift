@@ -3,19 +3,19 @@
 import PackageDescription
 
 let package = Package(
-    name: "PocketMonster",
+    name: "MyMeBot",
     platforms: [
         .iOS(.v18),
         .macOS(.v15)
     ],
     products: [
         .library(
-            name: "PocketMonsterCore",
-            targets: ["PocketMonsterCore"]
+            name: "MyMeBotCore",
+            targets: ["MyMeBotCore"]
         ),
         .library(
-            name: "PocketMonsterInference",
-            targets: ["PocketMonsterInference"]
+            name: "MyMeBotInference",
+            targets: ["MyMeBotInference"]
         )
     ],
     dependencies: [
@@ -26,24 +26,24 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "PocketMonsterCore",
-            path: "Sources/PocketMonsterCore"
+            name: "MyMeBotCore",
+            path: "Sources/MyMeBotCore"
         ),
         .target(
-            name: "PocketMonsterInference",
+            name: "MyMeBotInference",
             dependencies: [
-                "PocketMonsterCore",
+                "MyMeBotCore",
                 .product(name: "Llama", package: "llama.swift")
             ],
-            path: "Sources/PocketMonsterInference",
+            path: "Sources/MyMeBotInference",
             swiftSettings: [
                 .interoperabilityMode(.Cxx)
             ]
         ),
         .testTarget(
-            name: "PocketMonsterCoreTests",
-            dependencies: ["PocketMonsterCore"],
-            path: "Tests/PocketMonsterCoreTests"
+            name: "MyMeBotCoreTests",
+            dependencies: ["MyMeBotCore"],
+            path: "Tests/MyMeBotCoreTests"
         )
     ]
 )

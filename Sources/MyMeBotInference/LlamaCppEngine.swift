@@ -1,6 +1,6 @@
 import Foundation
 import Llama
-import PocketMonsterCore
+import MyMeBotCore
 
 /// Errors that can occur during LLM inference.
 public enum LlamaCppError: Error, Sendable {
@@ -12,7 +12,7 @@ public enum LlamaCppError: Error, Sendable {
 
 /// Real LLM inference engine wrapping llama.cpp via mattt/llama.swift.
 /// This is the side-effect boundary — all heavy lifting happens here.
-/// Business logic stays in PocketMonsterCore as pure functions.
+/// Business logic stays in MyMeBotCore as pure functions.
 public final class LlamaCppEngine: @unchecked Sendable {
     private var model: OpaquePointer?
     private var context: OpaquePointer?

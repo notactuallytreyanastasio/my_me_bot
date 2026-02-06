@@ -27,7 +27,7 @@ We also discovered **SmolLM3-3B** (Hugging Face) and **Ministral 3-3B** (Mistral
 We committed to a strict architecture early:
 
 - **Pure functions everywhere** — all business logic is `(Input) -> Output` with no side effects
-- **PocketMonsterCore** — a library target with zero UIKit imports, fully testable without a simulator
+- **MyMeBotCore** — a library target with zero UIKit imports, fully testable without a simulator
 - **Protocol-oriented DI** — LLMEngine protocol with MockLLMEngine for tests
 - **Struct-first** — value types over reference types
 
@@ -47,7 +47,7 @@ Goals do NOT lead directly to decisions. You explore options first, THEN decide.
 
 Built and committed on `feature/quality-infra`:
 
-1. **Swift Package** with `PocketMonsterCore` (pure logic) + `PocketMonsterCoreTests`
+1. **Swift Package** with `MyMeBotCore` (pure logic) + `MyMeBotCoreTests`
 2. **Core types**: InferenceConfig, RawPost, CleanedPost, TrainingPair, ProcessedPost, UserProfile, PostSettings
 3. **Pure functions**: prompt formatting, post validation, truncation, data parsing (Bluesky + Twitter), post cleaning, training pair formatting, dataset splitting
 4. **45 unit tests** across 13 test suites — all passing
@@ -63,13 +63,13 @@ The test suite covers every pure function. Prompt formatting tests verify user c
 
 **Why parse both Bluesky AND Twitter?** The future vision (public app) means users will come from both platforms. Twitter archives are ZIP files with JSON inside; Bluesky exports are JSON via the AT Protocol. Both need to produce the same `RawPost` type so the rest of the pipeline is format-agnostic.
 
-**Why a separate PocketMonsterCore library?** Two reasons: (1) it enforces the pure function discipline — if you try to import UIKit, the build fails; (2) it enables testing without a simulator, which means tests run in milliseconds, not minutes.
+**Why a separate MyMeBotCore library?** Two reasons: (1) it enforces the pure function discipline — if you try to import UIKit, the build fails; (2) it enables testing without a simulator, which means tests run in milliseconds, not minutes.
 
 ### Phase 1: Model Setup + Base Inference (In Progress)
 
 Working on `feature/model-setup`:
 
-1. **llama.cpp integration** — Added mattt/llama.swift SPM dependency with C++/Swift interop enabled. The `PocketMonsterInference` target wraps llama.cpp and depends on `PocketMonsterCore` for the `LLMEngine` protocol and config types.
+1. **llama.cpp integration** — Added mattt/llama.swift SPM dependency with C++/Swift interop enabled. The `MyMeBotInference` target wraps llama.cpp and depends on `MyMeBotCore` for the `LLMEngine` protocol and config types.
 
 2. **LlamaCppEngine** — Real inference engine implementing `LLMEngine`. Handles model loading, context creation, tokenization, sampling chain (temperature + top-p + repeat penalty), and token-by-token generation. Also supports LoRA adapter loading via `llama_adapter_lora_init` + `llama_set_adapter_lora`.
 
