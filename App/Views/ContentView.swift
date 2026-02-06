@@ -6,21 +6,25 @@ struct ContentView: View {
     @Bindable var modelManager: ModelManager
 
     @State private var chatViewModel: ChatViewModel?
+    @State private var postViewModel: PostGenerationViewModel?
+    @State private var importViewModel = ImportViewModel()
+    @State private var selectedTab = 0
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if downloadService.state != .ready {
+        Group {
+            if downloadService.state != .ready {
+                NavigationStack {
                     ModelDownloadView(service: downloadService)
-                } else if modelManager.isLoading {
-                    loadingView
-                } else if let chatViewModel {
-                    ChatView(viewModel: chatViewModel)
-                } else {
-                    loadingView
+                        .navigationTitle("MyMeBot")
                 }
+            } else if modelManager.isLoading {
+                NavigationStack {
+                    loadingView
+                        .navigationTitle("MyMeBot")
+                }
+            } else {
+                mainTabView
             }
-            .navigationTitle("MyMeBot")
         }
         .onChange(of: downloadService.state) {
             if downloadService.state == .ready, !modelManager.isLoaded {
@@ -33,6 +37,59 @@ struct ContentView: View {
                 loadModel()
             }
         }
+    }
+
+    private var mainTabView: some View {
+        TabView(selection: $selectedTab) {
+            chatTab
+            postTab
+            importTab
+            settingsTab
+        }
+    }
+
+    private var chatTab: some View {
+        NavigationStack {
+            if let chatViewModel {
+                ChatView(viewModel: chatViewModel)
+            }
+        }
+        .tabItem {
+            Label("Chat", systemImage: "bubble.left.and.bubble.right")
+        }
+        .tag(0)
+    }
+
+    private var postTab: some View {
+        NavigationStack {
+            if let postViewModel {
+                GeneratePostView(viewModel: postViewModel)
+            }
+        }
+        .tabItem {
+            Label("Post", systemImage: "square.and.pencil")
+        }
+        .tag(1)
+    }
+
+    private var importTab: some View {
+        NavigationStack {
+            ImportDataView(viewModel: importViewModel)
+        }
+        .tabItem {
+            Label("Import", systemImage: "square.and.arrow.down")
+        }
+        .tag(2)
+    }
+
+    private var settingsTab: some View {
+        NavigationStack {
+            SettingsView(modelManager: modelManager)
+        }
+        .tabItem {
+            Label("Settings", systemImage: "gear")
+        }
+        .tag(3)
     }
 
     private var loadingView: some View {
@@ -54,6 +111,9 @@ struct ContentView: View {
     private func loadModel() {
         let path = downloadService.modelPath.path
         chatViewModel = ChatViewModel(
+            modelManager: modelManager
+        )
+        postViewModel = PostGenerationViewModel(
             modelManager: modelManager
         )
         Task {

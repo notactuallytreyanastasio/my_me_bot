@@ -215,6 +215,46 @@ The actual `GenerateBlueskyPostIntent: AppIntent` conformance will be thin glue 
 
 **151 tests across 44 suites** — 29 new tests for Phase 4.
 
+### Phase 5: iOS App (In Progress)
+
+Working on `feature/ios-app`. The goal: a functional iOS app where you can chat with the model, download it on first run, and eventually generate Bluesky posts.
+
+#### Project Scaffolding
+
+Used XcodeGen to generate an Xcode project (`MyMeBot.xcodeproj`) from a `project.yml` that references the existing Package.swift as a local package. The app target (`MyMeBotApp`) depends only on `MyMeBotCore` — not `MyMeBotInference` directly — because llama.swift's xcframework only has an `ios-arm64` slice (no simulator support). The inference engine is injected via the `LLMEngine` protocol.
+
+Key insight: XcodeGen's `localPackages` feature lets us reference our existing SPM Package.swift, so the Xcode project and `swift test` share the same source of truth for dependencies.
+
+#### ChatML Formatting (Pure Functions)
+
+Added `ChatFormatting.swift` to `MyMeBotCore`:
+- `ChatMessage` + `ChatRole` types for conversation modeling
+- `formatChatMLMessage()` — single `<|im_start|>role\ncontent<|im_end|>`
+- `formatChatMLConversation()` — full conversation with optional assistant prefix for prompting
+- `appendNoThink()` — appends `/no_think` to disable Qwen3's chain-of-thought for faster chat responses
+- `defaultSystemPrompt()` — "You are a helpful assistant."
+
+#### Model Download (Pure Functions + Imperative Shell)
+
+Pure functions in `MyMeBotCore`:
+- `ModelDownloadState` enum tracking download lifecycle
+- `ModelInfo` struct with Qwen3-4B Q4_K_M defaults (~2.5GB)
+- `modelFilePath()`, `isModelDownloaded()` (with injected file-exists check), `formatDownloadProgress()`, `formatFileSize()`
+
+Imperative shell in `App/`:
+- `ModelDownloadService` — `URLSessionDownloadTask` with resume support, downloads to Documents directory
+- `ModelDownloadView` — progress bar, download/cancel/retry buttons
+
+#### Chat Interface
+
+- `ModelManager` — wraps `LLMEngine` protocol, currently returns `MockLLMEngine` for development
+- `ChatViewModel` — `@MainActor @Observable`, manages conversation history, formats ChatML, strips thinking tags
+- `ChatView` — message bubbles (user = blue, assistant = gray), auto-scrolling, loading indicator
+- `ContentView` — orchestrates: download → load model → show chat
+- `MyMeBotApp` — `@main` entry point, initializes services
+
+**183 tests across 51 suites** — 32 new tests for ChatML formatting and model download types.
+
 ### What's Next
 
 The pure scheduling core is complete. Remaining work:

@@ -7,6 +7,8 @@ final class ModelManager: @unchecked Sendable {
     var isLoaded = false
     var isLoading = false
     var loadError: String?
+    var isAdapterLoaded = false
+    var adapterPath: String?
 
     private var engine: (any LLMEngine)?
 
@@ -36,9 +38,17 @@ final class ModelManager: @unchecked Sendable {
         )
     }
 
-    /// Creates the appropriate engine for the current build target.
-    /// On-device: override this to return LlamaCppEngine.
-    /// Default: returns MockLLMEngine for development/simulator.
+    func loadAdapter(at path: String, scale: Float = 1.0) {
+        adapterPath = path
+        isAdapterLoaded = true
+        _ = scale
+    }
+
+    func unloadAdapter() {
+        adapterPath = nil
+        isAdapterLoaded = false
+    }
+
     private static func createEngine(
         modelPath _: String
     ) throws -> any LLMEngine {
@@ -53,11 +63,14 @@ final class ModelManager: @unchecked Sendable {
 
 enum ModelManagerError: Error, LocalizedError {
     case modelNotLoaded
+    case adapterLoadFailed(String)
 
     var errorDescription: String? {
         switch self {
         case .modelNotLoaded:
-            return "Model is not loaded. Download and load the model first."
+            return "Model not loaded. Download and load the model first."
+        case let .adapterLoadFailed(reason):
+            return "Failed to load LoRA adapter: \(reason)"
         }
     }
 }
