@@ -280,3 +280,59 @@ Disk space was tight (32GB free on a 460GB drive) — had to delete each interme
 2. Test fused 8B model on device (4.7GB + KV cache should fit in 8GB GPU budget)
 3. Verify post generation produces output in trained voice
 4. Wire up actual Bluesky posting via `ATProtoBlueskyClient`
+
+## 2026-06-04 — Migrating to Gemma 4 E4B
+
+### Why Switch Models
+
+The Qwen3-8B fused model works, but it's the constrained option: 4.7GB Q4_K_M
+that only fits an 8GB iPhone by spilling 7 of 37 layers to mmap'd CPU, with
+n_ctx capped at 512. Google shipped **Gemma 4** on 2026-04-02, whose edge
+variants (E2B / E4B) inherit Gemma 3n's MatFormer + Per-Layer-Embeddings
+architecture built specifically for on-device. We chose **E4B** (effective
+~4B params, ~4.98GB Q4_K_M) over E2B because voice mimicry needs the larger
+model — our own Phase-0 notes rejected Gemma 2 2B as "too small to capture
+nuanced voice." E4B fits the phone as easily as Qwen did but loads *fully*
+onto the Metal GPU (no layer split), freeing room to raise context length.
+
+### Approach: Base First, Voice Second
+
+We split the work to de-risk it (decision graph node 64):
+
+- **Milestone 1 (this session)**: get the *base* Gemma 4 E4B running on device.
+  Proves the whole inference path — framework, chat template, GPU offload —
+  before investing in a multi-hour LoRA train.
+- **Milestone 2 (next)**: train the voice LoRA on Gemma 4 E4B with the existing
+  Bluesky/Twitter data, fuse, convert to GGUF, redeploy.
+
+### What Changed in Code (Milestone 1)
+
+Gemma does not use ChatML. Its template is `<start_of_turn>user … <end_of_turn>`
+/ `<start_of_turn>model`, with **no system role** — system text folds into the
+first user turn. So:
+
+- `ChatFormatting.swift`: added `formatGemmaConversation` + `foldSystemIntoFirstUser`
+  alongside the existing Qwen ChatML functions (kept for rollback).
+- `ModelDownload.swift`: `defaultModelInfo()` now returns `gemmaE4BModelInfo()`
+  (unsloth `gemma-4-E4B-it-Q4_K_M.gguf`). Old Qwen info kept as
+  `qwenFusedModelInfo()` for rollback. Text-only — mmproj is not downloaded.
+- `LlamaCppEngine.swift`: `n_gpu_layers` 30 → 99 (offload all; E4B fits the GPU).
+- `ChatViewModel` / `PostGenerationViewModel`: swapped to `formatGemmaConversation`
+  and dropped Qwen's `/no_think` (Gemma 4 E4B is not a chain-of-thought model;
+  the `<think>` stripping stays as a harmless no-op guard).
+- Tests: +13 (Gemma formatter suite + Qwen rollback). 196 passing.
+
+### The Long Pole: the xcframework
+
+`Frameworks/llama.xcframework` is not in git (too big) and was absent from the
+working copy. It must be rebuilt from a llama.cpp recent enough to know the
+Gemma 4 graph — confirmed present: current llama.cpp ships `src/models/gemma4.cpp`.
+Building fresh via `build-xcframework.sh` and the 4.98GB GGUF download were both
+kicked off in parallel while the Swift changes landed.
+
+### What's Next (Milestone 1 finish)
+
+1. Drop the freshly built `llama.xcframework` into `Frameworks/`.
+2. `xcodegen generate`, build for device, install to iPhone 17 Pro (`bobdawg`).
+3. Copy `gemma-4-E4B-it-Q4_K_M.gguf` into the app's Documents dir; launch & verify.
+4. Then Milestone 2: the voice LoRA.
