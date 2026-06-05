@@ -17,6 +17,7 @@
 		7AA23EFEDFC4A36CE1EF9C8C /* ModelDownloadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371B1BF46A9594A5B46973FB /* ModelDownloadService.swift */; };
 		89443EAE2AF0FAEF094DD0FB /* PostGenerationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7479BC0E470363BACACF3A23 /* PostGenerationViewModel.swift */; };
 		99EE358F29D68876487AFC8C /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062541716D37EDF45EADEACC /* ChatView.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* MarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* MarkdownView.swift */; };
 		A22538AD2AD188FAFA5E438D /* PostHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88A6FD53AA0EB63C23A84BA0 /* PostHistoryView.swift */; };
 		B563BF8315B378A4DA1A3273 /* ModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B98154D70978806E6F9CBF8 /* ModelManager.swift */; };
 		BC52DC8337F6BB0F4D037F28 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFCF995DA60782F29CE93793 /* ChatViewModel.swift */; };
@@ -43,6 +44,7 @@
 
 /* Begin PBXFileReference section */
 		062541716D37EDF45EADEACC /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5D /* MarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownView.swift; sourceTree = "<group>"; };
 		1126B1EC76CEDC42F1E4EDDC /* ImportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportViewModel.swift; sourceTree = "<group>"; };
 		21B87EFDE02BDA48DC8452CA /* ImportDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportDataView.swift; sourceTree = "<group>"; };
 		28D123F710D14E55E373D860 /* SavedPost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedPost.swift; sourceTree = "<group>"; };
@@ -50,9 +52,9 @@
 		371B1BF46A9594A5B46973FB /* ModelDownloadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownloadService.swift; sourceTree = "<group>"; };
 		4581043C468D2F65E3FCC9A5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		4B98154D70978806E6F9CBF8 /* ModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelManager.swift; sourceTree = "<group>"; };
+		5895346A9542FA9219A7220C /* my_me_bot */ = {isa = PBXFileReference; lastKnownFileType = folder; name = my_me_bot; path = .; sourceTree = SOURCE_ROOT; };
 		5C2EF54BDF46F8545E585245 /* ModelDownloadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownloadView.swift; sourceTree = "<group>"; };
 		7479BC0E470363BACACF3A23 /* PostGenerationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostGenerationViewModel.swift; sourceTree = "<group>"; };
-		87DE7B90433C2B2A458FBF20 /* pocket_monster */ = {isa = PBXFileReference; lastKnownFileType = folder; name = pocket_monster; path = .; sourceTree = SOURCE_ROOT; };
 		88A6FD53AA0EB63C23A84BA0 /* PostHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostHistoryView.swift; sourceTree = "<group>"; };
 		971964EC74ABADF31B080CB0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D189D890A5A1859FBC4C7021 /* MyMeBotApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MyMeBotApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -93,6 +95,7 @@
 				4581043C468D2F65E3FCC9A5 /* ContentView.swift */,
 				ED2A80630ED5EE7C541A388C /* GeneratePostView.swift */,
 				21B87EFDE02BDA48DC8452CA /* ImportDataView.swift */,
+				A1B2C3D4E5F60718293A4B5D /* MarkdownView.swift */,
 				5C2EF54BDF46F8545E585245 /* ModelDownloadView.swift */,
 				88A6FD53AA0EB63C23A84BA0 /* PostHistoryView.swift */,
 				DE5DAF7F7103485C05A37348 /* SettingsView.swift */,
@@ -121,7 +124,7 @@
 		4EB471B446FA439F154A3AAC /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				87DE7B90433C2B2A458FBF20 /* pocket_monster */,
+				5895346A9542FA9219A7220C /* my_me_bot */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -238,6 +241,7 @@
 				CC647888D3221B3B288FFD9C /* ImportViewModel.swift in Sources */,
 				3BAF84CBC442C1079F7DCBC9 /* LlamaCppEngine.swift in Sources */,
 				7AA23EFEDFC4A36CE1EF9C8C /* ModelDownloadService.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* MarkdownView.swift in Sources */,
 				0CC1FFADCF3E62E001CD9255 /* ModelDownloadView.swift in Sources */,
 				B563BF8315B378A4DA1A3273 /* ModelManager.swift in Sources */,
 				3C032DC60AC876992B2A0DFC /* MyMeBotApp.swift in Sources */,
