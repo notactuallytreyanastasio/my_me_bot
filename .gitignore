@@ -33,3 +33,7 @@ Thumbs.db
 
 # Pre-commit
 .pre-commit-cache/
+
+# Training data (personal tweets) and model weights
+training/
+models/

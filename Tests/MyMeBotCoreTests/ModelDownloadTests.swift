@@ -7,14 +7,21 @@ struct ModelInfoTests {
     @Test("Default model info has correct name")
     func defaultName() {
         let info = defaultModelInfo()
-        #expect(info.name == "Bobby-Qwen3-8B-Fused")
+        #expect(info.name == "Gemma-4-E4B-it")
     }
 
     @Test("Default model info has GGUF filename")
     func defaultFilename() {
         let info = defaultModelInfo()
         #expect(info.filename.hasSuffix(".gguf"))
-        #expect(info.filename.contains("q4km"))
+        #expect(info.filename.contains("E4B"))
+    }
+
+    @Test("Qwen fused model info is retained for rollback")
+    func qwenRollbackInfo() {
+        let info = qwenFusedModelInfo()
+        #expect(info.name == "Bobby-Qwen3-8B-Fused")
+        #expect(info.filename == "bobby-qwen3-8b-fused-q4km.gguf")
     }
 
     @Test("Default model info has HuggingFace URL")

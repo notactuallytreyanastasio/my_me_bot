@@ -35,8 +35,28 @@ public struct ModelInfo: Equatable, Sendable {
 
 // MARK: - Pure Functions
 
-/// Returns the default model info for Qwen3-8B fused (fine-tuned) Q4_K_M.
+/// Returns the default model info: base Gemma 4 E4B (instruction-tuned)
+/// Q4_K_M. This is the on-device base model; the fused voice model
+/// replaces it once the LoRA is trained. Text-only — the multimodal
+/// projector (mmproj) is intentionally not downloaded.
 public func defaultModelInfo() -> ModelInfo {
+    gemmaE4BModelInfo()
+}
+
+/// Base Gemma 4 E4B instruction-tuned, Q4_K_M (~4.98 GB).
+public func gemmaE4BModelInfo() -> ModelInfo {
+    ModelInfo(
+        name: "Gemma-4-E4B-it",
+        filename: "gemma-4-E4B-it-Q4_K_M.gguf",
+        // swiftlint:disable:next force_unwrapping
+        downloadURL: URL(string: "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_K_M.gguf")!,
+        expectedSizeBytes: 4_977_169_568
+    )
+}
+
+/// Previous model: Qwen3-8B fused (fine-tuned) Q4_K_M. Retained for
+/// reference and rollback during the Gemma migration.
+public func qwenFusedModelInfo() -> ModelInfo {
     ModelInfo(
         name: "Bobby-Qwen3-8B-Fused",
         filename: "bobby-qwen3-8b-fused-q4km.gguf",
