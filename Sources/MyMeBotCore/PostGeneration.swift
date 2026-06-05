@@ -257,7 +257,7 @@ public func processLLMOutput(
     raw: String,
     settings: PostSettings
 ) -> GenerationResult {
-    let stripped = stripThinkingTags(raw)
+    let stripped = cleanGemmaOutput(stripThinkingTags(raw))
     let post = processGeneratedPost(stripped)
     let record = buildPostRecord(
         text: post.text,
