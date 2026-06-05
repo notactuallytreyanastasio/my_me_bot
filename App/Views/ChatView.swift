@@ -55,6 +55,10 @@ struct ChatView: View {
 
     private var messageContent: some View {
         LazyVStack(alignment: .leading, spacing: 12) {
+            if viewModel.messages.isEmpty && !viewModel.isGenerating {
+                emptyState
+            }
+
             ForEach(
                 Array(viewModel.messages.enumerated()),
                 id: \.offset
@@ -69,9 +73,35 @@ struct ChatView: View {
 
             if let error = viewModel.errorMessage {
                 errorLabel(error)
+                retryButton
             }
         }
         .padding(.vertical, 12)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "bubble.left.and.bubble.right")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+            Text("Start a conversation")
+                .font(.headline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 60)
+    }
+
+    private var retryButton: some View {
+        Button {
+            Task {
+                await viewModel.retryLast()
+            }
+        } label: {
+            Label("Retry", systemImage: "arrow.clockwise")
+        }
+        .buttonStyle(.bordered)
+        .padding(.horizontal)
     }
 
     private var generatingIndicator: some View {
@@ -135,34 +165,42 @@ private struct MessageBubble: View {
     let message: ChatMessage
 
     var body: some View {
-        HStack {
-            if message.role == .user { Spacer(minLength: 60) }
-
-            Text(displayContent)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(backgroundColor, in: bubbleShape)
-                .foregroundStyle(foregroundColor)
-
-            if message.role == .assistant { Spacer(minLength: 60) }
+        Group {
+            if message.role == .user {
+                userBubble
+            } else {
+                assistantBlock
+            }
         }
         .padding(.horizontal)
-    }
-
-    private var displayContent: String {
-        var text = message.content
-        if text.hasSuffix(" /no_think") {
-            text = String(text.dropLast(10))
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = message.content
+            } label: {
+                Label("Copy", systemImage: "doc.on.doc")
+            }
         }
-        return text
     }
 
-    private var backgroundColor: Color {
-        message.role == .user ? .blue : Color(.systemGray5)
+    // ChatGPT-style: assistant replies are full-width padded blocks, not a
+    // tight colored bubble, so Markdown (lists, code, headings) can breathe.
+    private var assistantBlock: some View {
+        MarkdownView(message.content)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var foregroundColor: Color {
-        message.role == .user ? .white : .primary
+    // User messages stay as a trailing blue bubble.
+    private var userBubble: some View {
+        HStack {
+            Spacer(minLength: 60)
+            Text(message.content)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(.blue, in: bubbleShape)
+                .foregroundStyle(.white)
+                .textSelection(.enabled)
+        }
     }
 
     private var bubbleShape: some Shape {

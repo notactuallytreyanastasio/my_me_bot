@@ -21,20 +21,19 @@ final class PostGenerationViewModel {
         generatedPost = nil
 
         do {
-            // Match the LoRA training format: ChatML with
-            // training prompt as user message, no system prompt.
-            // The model was fine-tuned on this exact format.
+            // Match the LoRA training format: training prompt as the
+            // user message, no system prompt. The voice LoRA is trained
+            // on this exact format using Gemma's chat template.
             var userMessage = trainingPrompts[0]
                 + " Never use emoji. Never use hashtags."
             if let topic, !topic.isEmpty {
                 userMessage += "\n\nTopic: \(topic)"
             }
-            userMessage = appendNoThink(userMessage)
 
             let messages = [
                 ChatMessage(role: .user, content: userMessage)
             ]
-            let prompt = formatChatMLConversation(messages)
+            let prompt = formatGemmaConversation(messages)
 
             // Use the bobby_posts inference config for
             // natural-sounding posts
