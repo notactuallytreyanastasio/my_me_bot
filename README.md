@@ -6,7 +6,9 @@ An iOS app that runs a fine-tuned LLM entirely on-device to generate social medi
 
 MyMeBot takes your existing social media posts (from Bluesky or Twitter), fine-tunes a language model to write like you, then runs that model locally on your iPhone to generate new posts on demand. The entire pipeline — from training data preparation to on-device inference — is designed to run without any server infrastructure.
 
-**Current state**: Functional iOS app running a fused Qwen3-8B model (4.7GB, Q4_K_M quantization) on iPhone 17 Pro with Metal GPU acceleration. Generates posts in the user's trained voice, with full post validation and history tracking via SwiftData.
+**Current state**: Functional iOS app running **Gemma 4 E4B** (instruction-tuned, ~4.98GB Q4_K_M) on iPhone 17 Pro with full Metal GPU offload and a 16K context window. Chat, one-tap post generation, Markdown rendering, post validation, and history tracking via SwiftData are all working. The base model runs end-to-end on device; the user's **voice LoRA** is the next milestone (see [Roadmap](#roadmap)).
+
+**Why Gemma 4 E4B**: The project previously shipped a fused Qwen3-8B model, but it only fit an 8GB iPhone by spilling 7 of 37 layers to memory-mapped CPU and capping context at 512 tokens. Gemma 4's edge variants (E2B / E4B) inherit Gemma 3n's MatFormer + Per-Layer-Embeddings architecture built specifically for on-device inference. E4B (~4B effective parameters) loads *fully* onto the Metal GPU with no layer split, which freed enough memory to raise the context window from 512 to 16,384 tokens.
 
 ---
 
@@ -23,7 +25,7 @@ MyMeBotCore (SPM Library)          App Target (iOS)
 │  No UIKit/SwiftUI        │      │  URLSession networking   │
 │  No file I/O             │      │  llama.cpp inference     │
 │  No network calls        │      │  SwiftData persistence   │
-│  183 tests, <1s runtime  │      │  Metal GPU acceleration  │
+│  236 tests, <1s runtime  │      │  Metal GPU acceleration  │
 └──────────────────────────┘      └──────────────────────────┘
 ```
 
@@ -36,7 +38,8 @@ Sources/MyMeBotCore/           # Pure logic library (zero UIKit imports)
   ├── Models.swift             # Value types: InferenceConfig, ProcessedPost, UserProfile, etc.
   ├── LLMEngine.swift          # LLMEngine protocol + MockLLMEngine
   ├── PostGeneration.swift     # Prompt formatting, validation, cleaning, AT Protocol records
-  ├── ChatFormatting.swift     # ChatML message formatting for Qwen3
+  ├── ChatFormatting.swift     # Gemma chat template, output cleaning, context windowing
+  ├── MarkdownBlocks.swift     # Markdown block segmenter for chat rendering
   ├── DataPipeline.swift       # Bluesky/Twitter parsing, ChatML export, training pairs
   ├── BlueskyClient.swift      # BlueskyClient protocol + AT Protocol client
   ├── ATProtoRequests.swift    # Pure request builders + response parsers
@@ -48,28 +51,30 @@ App/                           # iOS app target (imperative shell)
   ├── Models/
   │   └── SavedPost.swift      # SwiftData model for post history with ratings
   ├── Services/
-  │   ├── LlamaCppEngine.swift # Real llama.cpp inference (Metal GPU, 30/37 layers)
+  │   ├── LlamaCppEngine.swift # Real llama.cpp inference (Metal GPU, all layers, Gemma stops)
   │   ├── ModelManager.swift   # Inference coordination, serial dispatch queue
   │   └── ModelDownloadService.swift  # URLSessionDownloadTask for ~5GB model
   ├── ViewModels/
-  │   ├── ChatViewModel.swift  # Conversation history, ChatML formatting
-  │   ├── PostGenerationViewModel.swift  # Post generation with LoRA training prompt
+  │   ├── ChatViewModel.swift  # Conversation history, Gemma formatting, retry, windowing
+  │   ├── PostGenerationViewModel.swift  # Post generation with voice training prompt
   │   └── ImportViewModel.swift         # Training data import
   └── Views/
       ├── ContentView.swift       # Tab-based navigation (Chat, Post, Import, Settings)
-      ├── ChatView.swift          # Message bubbles, keyboard handling
+      ├── ChatView.swift          # Message bubbles, Markdown rendering, keyboard handling
+      ├── MarkdownView.swift      # SwiftUI renderer for segmented Markdown blocks
       ├── GeneratePostView.swift  # One-tap post generation with save-to-history
       ├── PostHistoryView.swift   # Saved posts with good/not-good ratings
       ├── ModelDownloadView.swift # Download progress, retry logic
       ├── SettingsView.swift      # LoRA adapter toggle, preferences
       └── ImportDataView.swift    # JSONL/adapter file import
 
-Tests/MyMeBotCoreTests/        # 183 tests across 51 suites
+Tests/MyMeBotCoreTests/        # 236 tests
   ├── ModelsTests.swift
   ├── DataPipelineTests.swift
   ├── TrainingPipelineTests.swift
   ├── PostGenerationTests.swift
   ├── ChatFormattingTests.swift
+  ├── MarkdownBlocksTests.swift
   ├── SchedulingTests.swift
   ├── IntentResponseTests.swift
   ├── ModelDownloadTests.swift
@@ -82,47 +87,30 @@ Tests/MyMeBotCoreTests/        # 183 tests across 51 suites
 
 ## The Model
 
-### Bobby-Qwen3-8B-Fused (Q4_K_M)
+### Gemma 4 E4B (instruction-tuned, Q4_K_M)
 
-The app runs a **Qwen3-8B** model with LoRA fine-tuning baked directly into the weights:
+The app runs Google's **Gemma 4 E4B** — an edge variant released 2026-04-02, built on the Gemma 3n MatFormer + Per-Layer-Embeddings (PLE) architecture designed for on-device inference:
 
 | Property | Value |
 |----------|-------|
-| Architecture | Qwen3 (8.2B parameters) |
+| Architecture | Gemma 4 E4B (MatFormer + PLE, ~4B effective params) |
 | Quantization | Q4_K_M (4-bit, mixed precision) |
-| File size | 4.7 GB |
-| Context window | 512 tokens (reduced from 40,960 for memory) |
-| GPU layers | 30 of 37 on Metal GPU |
-| CPU layers | 7 via memory-mapped I/O |
-| GPU memory | ~4,789 MiB |
-| CPU memory | ~1,126 MiB (mmap, not resident) |
+| File size | ~4.98 GB |
+| Context window | 16,384 tokens |
+| GPU layers | All (`n_gpu_layers = 99`, clamped to the model's ~42) |
+| CPU layers | None — fully GPU-resident |
+| Native context | 128K (capped at 16K on-device for KV-cache budget) |
+| Source | [unsloth/gemma-4-E4B-it-GGUF](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF) |
 
-### Why Fused Weights Instead of Runtime LoRA
+The model file is downloaded directly as a pre-quantized GGUF — no local conversion step is needed for the base model. (The fused voice model in Milestone 2 will reintroduce a conversion pipeline; see [Roadmap](#roadmap).)
 
-The LoRA adapters were trained on Qwen3-8B using MLX on a Mac (rank 8, scale 20.0, 25,000 iterations). Rather than loading adapters at runtime, we fused them directly into the base model weights. This means:
+### Why E4B and Not E2B
 
-- **No adapter file management** — one GGUF file contains everything
-- **No runtime overhead** — fused weights are as fast as the base model
-- **Simpler deployment** — copy one file to the device
+Voice mimicry needs a larger model. Our own Phase-0 evaluation rejected Gemma 2 2B as "too small to capture nuanced voice/style patterns," so the E2B variant (~2B effective) was ruled out for the same reason. E4B fits the 8GB iPhone 17 Pro as easily as the old Qwen3-8B did, but loads *fully* onto the Metal GPU instead of splitting layers to CPU.
 
-### MLX to GGUF Conversion Pipeline
+### Why the Context Window Could Grow to 16K
 
-The fused model started as MLX 4-bit quantized weights, which llama.cpp can't read directly. The conversion required three steps:
-
-```
-MLX 4-bit (fused_model_v3)
-    │
-    ▼  mlx_lm.convert --dequantize
-bf16 safetensors (~15 GB)
-    │
-    ▼  convert_hf_to_gguf.py --outtype q8_0
-GGUF q8_0 (8.7 GB)
-    │
-    ▼  llama-quantize --allow-requantize Q4_K_M
-GGUF Q4_K_M (4.7 GB)  ← final model
-```
-
-The `--allow-requantize` flag is critical — `llama-quantize` refuses to quantize from q8_0 by default since it's already quantized. Each intermediate file was deleted between steps due to disk space constraints.
+Gemma 4 supports 128K tokens natively; on-device the real limit is KV-cache memory. A 16K window costs roughly 483 MB (F16) on top of the ~5GB weights — comfortable in the 8GB budget. It stays cheap because Gemma's 5:1 sliding-window attention caps 35 of 42 layers at a fixed 512-token window (~35 MB); only the 7 global layers scale with `n_ctx`. The old Qwen3-8B, by contrast, was stuck at a 512-token window because every layer's KV cache scaled with context.
 
 ---
 
@@ -134,24 +122,24 @@ The app uses [llama.cpp](https://github.com/ggml-org/llama.cpp) via the [llama.s
 
 ```swift
 // Model loading
-modelParams.use_mmap = true        // Memory-map weights (CPU layers don't consume RAM)
-modelParams.n_gpu_layers = 30      // 30 of 37 layers on Metal GPU
+modelParams.use_mmap = true        // Memory-map weights from the GGUF file
+modelParams.n_gpu_layers = 99      // Offload all layers to Metal (clamped to ~42)
 
 // Context
-ctxParams.n_ctx = 512              // Context window (tokens)
+ctxParams.n_ctx = 16384            // Context window (tokens)
 ctxParams.n_batch = 512            // Batch size for prompt processing
 ctxParams.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED  // Stability
 ```
 
 ### Memory Management
 
-The iPhone 17 Pro has 8 GB of RAM. iOS typically allows 4-6 GB for foreground apps depending on system load. Our memory budget:
+The iPhone 17 Pro has 8 GB of RAM. iOS typically allows 4-6 GB for foreground apps depending on system load. Because Gemma 4 E4B fits the GPU entirely, there's no layer split to balance — all ~42 layers run on Metal:
 
-- **GPU (Metal)**: ~4,789 MiB for model weights + 58 MiB KV cache = ~4,847 MiB
-- **CPU (mmap)**: ~1,126 MiB memory-mapped (not resident, paged on demand)
-- **App overhead**: ~73 MiB for Swift runtime, SwiftUI, SwiftData
+- **GPU (Metal)**: ~5 GB for model weights
+- **KV cache**: ~483 MB (F16) for the 16K context, kept small by Gemma's 5:1 sliding-window attention
+- **App overhead**: Swift runtime, SwiftUI, SwiftData
 
-The 7 CPU layers use memory-mapped I/O, which means they're paged in from the GGUF file on demand and don't count against the app's resident memory. This is how we fit an 8B model on a device with an 8 GB memory budget.
+This is the key win over the previous Qwen3-8B setup, which had to spill 7 of 37 layers to memory-mapped CPU and cap context at 512 tokens to fit. Gemma's edge architecture trades nothing for the full GPU residency and the 32× larger window.
 
 ### Sampling Configuration
 
@@ -188,6 +176,10 @@ llama_memory_clear(memory, true)
 
 The random sampling seed uses `UInt32.random(in: 0...UInt32.max)` instead of a timestamp-based seed to ensure different outputs on consecutive generations.
 
+### Gemma Turn-Stop Handling
+
+Gemma's chat template ends a turn with `<end_of_turn>`. The engine watches the decoded tail for the model's stop tokens and trims any partial Gemma control markup that leaks into the raw stream (`gemmaStopRange`), so generation halts cleanly at the turn boundary rather than running on into a hallucinated next turn.
+
 ---
 
 ## Post Generation Pipeline
@@ -198,13 +190,14 @@ Every generated post passes through a multi-stage processing pipeline, implement
 User taps "Generate"
     │
     ▼
-Format ChatML prompt (training prompt + /no_think + topic)
+Format Gemma prompt (<start_of_turn>user … training prompt + topic)
     │
     ▼
-LLM inference (Qwen3-8B on Metal GPU)
+LLM inference (Gemma 4 E4B on Metal GPU)
     │
     ▼
-Strip <think>...</think> tags (Qwen3 chain-of-thought)
+Clean Gemma output (truncate at turn boundary, strip control tokens,
+                    drop echoed "model" role label)
     │
     ▼
 Strip emoji (defense-in-depth, also instructed in prompt)
@@ -227,6 +220,8 @@ Auto-post decision (settings + validation)
     ▼
 Display to user with save-to-history option
 ```
+
+Gemma 4 E4B is not a chain-of-thought model, so there is no `<think>` reasoning block to strip. The old Qwen `stripThinkingTags` step remains in the pipeline as a harmless no-op guard. The Gemma-specific cleaning — `cleanGemmaOutput` — composes turn-boundary truncation, control-token stripping (`<start_of_turn>`, `<end_of_turn>`, etc.), and a leading-`model`-label strip, and is idempotent.
 
 ### Post Constraints
 
@@ -298,11 +293,11 @@ Twitter JSON archive ──┘                                                  
 
 ### Training Configuration
 
-The LoRA training runs on a Mac using MLX, with these proven hyperparameters:
+The LoRA training runs on a Mac using MLX. These hyperparameters were proven out on the earlier Qwen models and carry forward to the Gemma 4 E4B voice LoRA (Milestone 2):
 
 ```swift
 LoRAConfig(
-    modelName: "Qwen/Qwen3-4B",
+    modelName: "google/gemma-4-E4B-it",  // base for the voice LoRA (Milestone 2)
     rank: 8,                      // LoRA rank
     scale: 20.0,                  // LoRA alpha/scaling
     dropout: 0.0,
@@ -314,6 +309,8 @@ LoRAConfig(
     evalRatio: 0.05               // 5% held out for evaluation
 )
 ```
+
+> **Note:** The app currently runs the **base** instruction-tuned Gemma 4 E4B. The voice LoRA — training on the user's Bluesky/Twitter export, fusing, converting to GGUF, and redeploying — is the next milestone. Post generation today uses the base model with the voice training prompt format, which the LoRA will reinforce.
 
 ---
 
@@ -397,13 +394,17 @@ ScheduleConfig(
 
 The app has four tabs:
 
-1. **Chat** — Free-form conversation with the model. Messages are formatted as ChatML with a system prompt. The `/no_think` suffix disables Qwen3's chain-of-thought for faster chat responses.
+1. **Chat** — Free-form conversation with the model. Messages are formatted with Gemma's `<start_of_turn>` chat template (no ChatML, no system role — system text folds into the first user turn). Replies render as Markdown via the Core block segmenter (see below). Long conversations are windowed to fit the 16K context, and a **Retry** affordance re-runs the last turn when the model returns empty output.
 
 2. **Post** — One-tap post generation in the trained voice. Shows the generated text with validation status (character count, valid/too long/empty), a "Save to History" button, and a toolbar link to the post history view.
 
 3. **Import** — Import training data (JSONL) or pre-trained LoRA adapters (GGUF) from the Files app.
 
 4. **Settings** — LoRA adapter toggle, model info, preferences.
+
+### Markdown Rendering in Chat
+
+Gemma's instruction-tuned replies are Markdown-rich, so chat responses are rendered rather than shown as raw text. The parsing stays in the functional core: `segmentMarkdown()` in `MarkdownBlocks.swift` is a pure function that turns text into a `[MarkdownBlock]` array — headings, paragraphs, bullet lists, numbered lists, code blocks, and blockquotes. The imperative shell's `MarkdownView` maps those blocks to SwiftUI views. Because segmentation is pure, the entire Markdown parser is unit-tested without a simulator.
 
 ### Model Download
 
@@ -463,26 +464,27 @@ xcrun devicectl device copy to \
   --device <DEVICE_UUID> \
   --domain-type appDataContainer \
   --domain-identifier com.mymebot.app \
-  --source bobby-qwen3-8b-fused-q4km.gguf \
-  --destination Documents/bobby-qwen3-8b-fused-q4km.gguf
+  --source gemma-4-E4B-it-Q4_K_M.gguf \
+  --destination Documents/gemma-4-E4B-it-Q4_K_M.gguf
 
 # Launch with console output
 xcrun devicectl device process launch --device <DEVICE_UUID> --console com.mymebot.app
 ```
 
+> **Framework note:** `Frameworks/llama.xcframework` is not checked into git (too large). It must be built from a llama.cpp recent enough to know the Gemma 4 graph (verify `src/models/gemma4.cpp` exists) using llama.cpp's `build-xcframework.sh`.
+
 ### Getting the Model
 
-The fused model (`bobby-qwen3-8b-fused-q4km.gguf`) is generated from a fine-tuned MLX model using the three-step conversion pipeline described above. You'll need:
+The base model is a pre-quantized GGUF you download directly — no conversion needed:
 
-1. A fine-tuned MLX model (e.g., from `mlx_lm.lora` training)
-2. [llama.cpp](https://github.com/ggml-org/llama.cpp) tools: `convert_hf_to_gguf.py` and `llama-quantize`
-3. [MLX](https://github.com/ml-explore/mlx) Python package for dequantization
-
-For a generic (non-fine-tuned) model, you can download a pre-quantized GGUF from Hugging Face:
 ```bash
-# Example: base Qwen3-8B (no fine-tuning)
-wget https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf
+# Base Gemma 4 E4B, instruction-tuned, Q4_K_M (~4.98 GB)
+wget https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_K_M.gguf
 ```
+
+The app also downloads this automatically on first launch. The text-only weights are used — the multimodal `mmproj` projector is not downloaded.
+
+The **voice LoRA** (Milestone 2) will reintroduce a conversion pipeline: train with `mlx_lm.lora`, fuse into the base, then convert MLX → GGUF via [llama.cpp](https://github.com/ggml-org/llama.cpp)'s `convert_hf_to_gguf.py` and `llama-quantize` (with [MLX](https://github.com/ml-explore/mlx) for dequantization).
 
 ---
 
@@ -491,7 +493,6 @@ wget https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf
 The project uses [deciduous](https://github.com/bg-write/deciduous) to track every architectural decision, implementation choice, and outcome in a queryable graph:
 
 ```
-158 nodes, 169 edges
 Types: goals, options, decisions, actions, outcomes, observations
 ```
 
@@ -509,18 +510,19 @@ Every git commit is linked to its corresponding action/outcome node in the graph
 
 ## Test Coverage
 
-**183 tests across 51 suites**, all passing in under 1 second:
+**236 tests**, all passing in under 1 second:
 
-| Area | Suites | What's Tested |
-|------|--------|---------------|
-| Models & Types | 5 | InferenceConfig defaults, type equality, Codable conformance |
-| Data Pipeline | 8 | Bluesky/Twitter parsing, post cleaning, ChatML serialization, dataset splitting |
-| Post Generation | 7 | Prompt formatting, validation, truncation, emoji/hashtag stripping, auto-post logic |
-| Chat Formatting | 4 | ChatML messages, conversations, system prompts, /no_think handling |
-| AT Protocol | 5 | Request builders, response parsers, session types, error handling |
-| Scheduling | 8 | Posting windows, intervals, daily limits, intent responses, notifications |
-| Model Download | 4 | File paths, progress formatting, file sizes, download state |
-| Integration | 6 | End-to-end pipeline composition, mock engine tests |
+| Area | What's Tested |
+|------|---------------|
+| Models & Types | InferenceConfig defaults, type equality, Codable conformance |
+| Data Pipeline | Bluesky/Twitter parsing, post cleaning, ChatML serialization, dataset splitting |
+| Post Generation | Prompt formatting, validation, truncation, emoji/hashtag stripping, auto-post logic |
+| Chat Formatting | Gemma `<start_of_turn>` template, system-fold-into-first-user, output cleaning, context windowing (+ retained Qwen ChatML for rollback) |
+| Markdown | Block segmentation: headings, paragraphs, bullet/numbered lists, code blocks, blockquotes |
+| AT Protocol | Request builders, response parsers, session types, error handling |
+| Scheduling | Posting windows, intervals, daily limits, intent responses, notifications |
+| Model Download | File paths, progress formatting, file sizes, download state |
+| Integration | End-to-end pipeline composition, mock engine tests |
 
 ### Testing Philosophy
 
@@ -543,7 +545,7 @@ func fullPipelineWithMock() async throws {
 
 ## Project History
 
-The project was built incrementally across six phases:
+The project was built incrementally across six phases, then migrated to Gemma 4 E4B:
 
 | Phase | Name | Status | Tests |
 |-------|------|--------|-------|
@@ -552,9 +554,22 @@ The project was built incrementally across six phases:
 | 2 | LoRA Training Pipeline | Complete | 65 |
 | 3 | Device Integration | Complete | 122 |
 | 4 | Scheduling | Complete | 151 |
-| 5 | iOS App | In Progress | 183 |
+| 5 | iOS App | Complete | 183 |
+| 6 | Gemma 4 E4B Migration | In Progress | 236 |
+
+Phases 0–5 built the app on Qwen3 (4B base, then an 8B fused voice model). Phase 6 swapped the on-device model to Gemma 4 E4B for full GPU residency and a 16K context window, overhauled chat for Gemma's template, and added Markdown rendering. The Qwen formatting code is retained behind rollback functions.
 
 See [THE_STORY_SO_FAR.md](THE_STORY_SO_FAR.md) for the full narrative, including all the dead ends, bugs caught, and architectural decisions made along the way.
+
+---
+
+## Roadmap
+
+**Milestone 1 — Base Gemma 4 E4B on device** (in progress): prove the full inference path — framework, Gemma chat template, full GPU offload — with the base instruction-tuned model. The remaining step is dropping a freshly built `llama.xcframework` (from a llama.cpp recent enough to know the Gemma 4 graph, `src/models/gemma4.cpp`) into `Frameworks/`, then building and verifying on device.
+
+**Milestone 2 — Voice LoRA on Gemma 4 E4B** (next): train the voice adapter on the user's Bluesky/Twitter data using the proven hyperparameters, fuse it into the base weights, convert to GGUF, and redeploy. This is when post generation moves from base model to trained voice.
+
+**Beyond**: wire up live Bluesky posting via `ATProtoBlueskyClient`, activate the scheduling system through App Intents / Shortcuts, and turn the rating system into a feedback loop that curates future training data.
 
 ---
 
@@ -568,7 +583,7 @@ See [THE_STORY_SO_FAR.md](THE_STORY_SO_FAR.md) for the full narrative, including
 | Persistence | SwiftData |
 | Inference | llama.cpp via [llama.swift](https://github.com/mattt/llama.swift) |
 | GPU | Metal (Apple A19 Pro) |
-| Model | Qwen3-8B Q4_K_M (fused LoRA) |
+| Model | Gemma 4 E4B Q4_K_M (instruction-tuned; voice LoRA next) |
 | Training | MLX LoRA (runs on Mac) |
 | Social API | AT Protocol (Bluesky) |
 | Project Gen | XcodeGen |
